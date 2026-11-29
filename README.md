@@ -12,7 +12,7 @@ A searchable notes app preloaded from the **“Jonas Udemy React Notes”** mark
 - A table of contents for each chapter.
 - JSON backup export.
 - Local browser storage when Supabase is not configured.
-- Supabase email/password sign-in, private per-user notes and live refresh across clients when Supabase is configured.
+- Sign-in-only access for the owner's private notes, with live refresh across devices.
 
 ## Run the app locally
 
@@ -29,7 +29,7 @@ Open the local URL printed by Vite. With no Supabase environment variables, the 
 
 ### 1. Create a Supabase project
 
-Create a project in the Supabase dashboard. You need its **Project URL** and **Publishable key** (or the legacy anon key). Do not use a service-role key in the browser.
+Use the existing **Store Management Dashboard** Supabase project configured for this app. The app uses its Project URL and Publishable key. Do not use a service-role key in browser code.
 
 ### 2. Create the notes table and security rules
 
@@ -54,7 +54,7 @@ Restart the dev server after changing environment variables:
 npm run dev
 ```
 
-The app will now show the sign-in screen. Create an account or sign in. For a new account, the app automatically imports the 14 chapters and images into that account. On the first cloud sign-in, notes previously created in local mode are also migrated if the cloud library is empty (and any local notes not already present are added if the cloud library has existing rows).
+The app is sign-in only; it does not offer public account creation. Create the single owner account once in the Supabase Dashboard under **Authentication → Users → Add user**, then sign in here. The app automatically imports the 14 chapters and the available images into that account. On the first cloud sign-in, notes previously created in local mode are also migrated if the cloud library is empty (and any local notes not already present are added if the cloud library has existing rows).
 
 ### 4. Use the app on more than one device
 

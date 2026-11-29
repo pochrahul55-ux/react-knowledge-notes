@@ -2,7 +2,6 @@ import { useState } from 'react';
 import Icon from './Icon';
 
 export default function AuthScreen({ onAuthenticate }) {
-  const [mode, setMode] = useState('signin');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -15,7 +14,7 @@ export default function AuthScreen({ onAuthenticate }) {
     setError('');
     setMessage('');
     try {
-      const result = await onAuthenticate({ mode, email: email.trim(), password });
+      const result = await onAuthenticate({ email: email.trim(), password });
       if (result?.message) setMessage(result.message);
     } catch (authError) {
       setError(authError.message || 'Authentication failed. Please try again.');
@@ -32,20 +31,15 @@ export default function AuthScreen({ onAuthenticate }) {
         <h1>Your notes, wherever you learn.</h1>
         <p className="auth-intro">Sign in to sync your React learning library across your devices.</p>
 
-        <div className="auth-tabs" role="tablist" aria-label="Authentication options">
-          <button type="button" role="tab" aria-selected={mode === 'signin'} className={mode === 'signin' ? 'active' : ''} onClick={() => { setMode('signin'); setMessage(''); setError(''); }}>Sign in</button>
-          <button type="button" role="tab" aria-selected={mode === 'signup'} className={mode === 'signup' ? 'active' : ''} onClick={() => { setMode('signup'); setMessage(''); setError(''); }}>Create account</button>
-        </div>
-
         <form onSubmit={handleSubmit} className="auth-form">
           <label className="field-label" htmlFor="auth-email">Email address</label>
           <input id="auth-email" className="text-field" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required placeholder="you@example.com" />
           <label className="field-label" htmlFor="auth-password">Password</label>
-          <input id="auth-password" className="text-field" type="password" autoComplete={mode === 'signin' ? 'current-password' : 'new-password'} value={password} onChange={(event) => setPassword(event.target.value)} required minLength={6} placeholder="At least 6 characters" />
+          <input id="auth-password" className="text-field" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required minLength={6} placeholder="At least 6 characters" />
           {error && <p className="form-error" role="alert">{error}</p>}
           {message && <p className="form-success" role="status">{message}</p>}
           <button className="button-primary auth-submit" type="submit" disabled={busy}>
-            {busy ? 'Please wait…' : mode === 'signin' ? 'Sign in to your notes' : 'Create your account'}
+            {busy ? 'Please wait…' : 'Sign in to your notes'}
             {!busy && <Icon name="arrow" size={16} />}
           </button>
         </form>

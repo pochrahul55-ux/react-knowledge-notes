@@ -293,16 +293,8 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleShortcut);
   }, []);
 
-  const handleAuthenticate = useCallback(async ({ mode, email, password }) => {
+  const handleAuthenticate = useCallback(async ({ email, password }) => {
     if (!supabase) throw new Error('Supabase is not configured.');
-    if (mode === 'signup') {
-      const { data, error } = await supabase.auth.signUp({ email, password });
-      if (error) throw error;
-      if (!data.session) {
-        return { message: 'Check your email for the confirmation link, then come back and sign in.' };
-      }
-      return { message: 'Account created. Loading your notes…' };
-    }
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
     return { message: 'Signed in. Loading your notes…' };
