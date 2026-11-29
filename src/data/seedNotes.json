@@ -1,0 +1,887 @@
+[
+  {
+    "id": "imported-001",
+    "title": "React Foundations",
+    "category": "React fundamentals",
+    "content": "#### The children Prop\n\nWhen you put content **between** opening and closing tags of a component, React automatically passes that content as a special prop called children.\n\n```javascript\n<Button>Select</Button>\n```\n\n\"Select\" here is the children of Button.\n\n---\n\n#### How it flows\n\n```javascript\n// 1. You use the component with content inside\n<Button>Select</Button>\n// 2. React passes \"Select\" as children prop automatically\nfunction Button({ children }) {\n  // children = \"Select\"\n  return <button className=\"button\">{children}</button>;\n}\n// 3. Final rendered HTML\n<button class=\"button\">Select</button>\n```\n\n**Key**\n\n- `key` gives elements in a list a stable identity so React can match them between renders.\n- Same key → React reuses the element.\n- Different key → React unmounts the old one and mounts a new one.\n\n![Attached note diagram](/assets/d13e3ae7c3e8b443c03cb0ee4296c073.png)\n\n![Attached note diagram](/assets/413201715ecca7cae624ddb4dde2becf.png)\n\n![Attached note diagram](/assets/de9a950998d1cd55d1f18da9486adc31.png)\n\n#### Component Composition:\n\nBuilding flexible UIs by combining smaller components instead of configuring one big component with props.\n\nWhy it’s used\n\n- Improves reusability.\n- Keeps components small and focused.\n- Enables **flexible UI structure.**\n\n> **Mental Model:** \n> Whatever lives between the opening and closing tags `<Card> ... </Card>` becomes the `children` prop inside that component's blueprint.\n\n**Example**:\n\n```\nBasic example\n❌ Monolithic (bad scaling)\nfunction Card() {\n  return (\n    <div>\n      <h2>Title</h2>\n      <p>Description</p>\n      <button>Click</button>\n    </div>\n  );\n}\n\n👉 Everything is hardcoded\n👉 Not reusable\n```\n\n### Composed Version of above:\n\n```\nfunction Card({ children }) {\n  return <div className=\"card\">{children}</div>;\n}\n\nfunction CardTitle({ children }) {\n  return <h2>{children}</h2>;\n}\n\nfunction CardBody({ children }) {\n  return <p>{children}</p>;\n}\n```\n\nUsage:\n\n```\n<Card>\n  <CardTitle>Title</CardTitle>\n  <CardBody>Description</CardBody>\n  <button>Click</button>\n</Card>\n```\n\n👉 Flexible\n👉 Reusable\n👉 Clean separation\nWhat are Default Parameters?\n\nIn JavaScript and React, **default parameters** allow you to set a backup value for a function argument (or component prop) in case no value is passed in. It acts as a safety net to prevent errors.\n\nBasic syntax\n\n```javascript\nfunction greet(name = \"Guest\") {\n  return `Hello, ${name}`;\n}\n```\n\n### Usage:\n\n```javascript\ngreet(\"Alex\");     // \"Hello, Alex\"\ngreet();           // \"Hello, Guest\"\ngreet(undefined);  // \"Hello, Guest\"\ngreet(null);       // \"Hello, null\" ❗\n```",
+    "source": "Jonas Udemy React Notes",
+    "isImported": true,
+    "toc": [
+      {
+        "level": 4,
+        "title": "The children Prop"
+      },
+      {
+        "level": 4,
+        "title": "How it flows"
+      },
+      {
+        "level": 4,
+        "title": "Component Composition:"
+      },
+      {
+        "level": 3,
+        "title": "Composed Version of above:"
+      },
+      {
+        "level": 3,
+        "title": "Usage:"
+      }
+    ],
+    "excerpt": "The children Prop When you put content between opening and closing tags of a component, React automatically passes that content as a special prop called children. javascript <Button Select</Button \"Select\" here is the ch"
+  },
+  {
+    "id": "imported-002",
+    "title": "Important behavior",
+    "category": "React fundamentals",
+    "content": "### Only triggers for `undefined`\n\n- `undefined` → uses default\n- `null`, `0`, `false`, `\"\"` → **DO NOT** use default\n\n### What is a Fallback Default?\n\nA fallback default is a value used when the original value is missing, undefined, null, or otherwise unusable.\n\n```javascript\nfunction greet(name = \"Guest\") {\n  return name;\n}\n```\n\n`\"Guest\"` is the **fallback default**\n\nUsed only when `name === undefined`\n\n#### Type Checking in React\n\nIt's a way to **validate the props** a component receives — making sure they are the correct type before the component uses them.\n\n`Object.values()` completely ignores the keys and grabs **only the values** stored inside that object, wrapping them up nicely into a standard array.\n\n**React Render Pipeline Cycle**\n\nStep 1: The Component - Standard JavaScript function that returns JSX.\n\nStep 2: The Component Instance - React executes your function and creates a instance in its memory. Each holding its own separate state and props.\n\nExample:\n\n```javascript\n  <Tab num={0} ... /> \n  <Tab num={1} ... />\n```\n\nIf you have 2 tabs(instances), React creates 2 independent instances in memory, each holding its own separate state data.\n\nStep 3: The React Element - Browsers do not understand JSX (`<div>`, `<h4>`, etc.). They only understand pure JavaScript. React runs your JSX through a built-in translator function called `React.createElement()`. That function outputs a **React Element.** React Element is a **JavaScript object** that describes what the UI *should* look like.\n\nIf React looks at the `Tab` component above, it converts it into an object that looks like this in memory:\n\n```javascript\n{\n  type: 'div',\n  props: {\n    className: 'tab-content',\n    children: {\n      type: 'h4',\n      props: { children: 'All contacts' }\n    }\n  }}\n```\n\nStep 4: The DOM Element - React converts that object into  **HTML** tags on the screen.\n\nThe browser takes that object description and injects a real **DOM Element** (Document Object Model) into the webpage. Dom element is the finial visual rep of component instance.\n\n---\n\n**How does rendering work in React?  Explain the React Render Pipeline**\n\n---\n\n**1. Trigger Phase**\n\n- The process starts when rendering is triggered, either during the initial load or when state or props change.\n\n**2. Render Phase**\n\n- In the render phase, React performs a pure calculation to determine what the UI should look like—no DOM updates happen yet.\n- JSX is compiled into React.createElement calls, which produce React elements (plain JavaScript objects).\n  React uses these elements to build a tree structure in memory, often called the Virtual DOM.\n- React then performs **reconciliation** using the Fiber architecture. Instead of a full comparison, it uses an optimized **diffing** algorithm based on heuristics—comparing element types and using keys to efficiently detect insertions, deletions, and updates.\n\n**3. Commit Phase**\n\n- Finally, React enters the commit phase, where it applies the minimal set of changes to the real DOM.\n- This phase is synchronous and cannot be interrupted.\n- Once the DOM is updated, the browser displays the updated UI on the screen.\n\n**Virtual DOM**\n\n- Each component render returns React elements, which are plain JavaScript objects describing the UI.\n- React uses these elements to build a tree structure in memory called the Virtual DOM, which it compares with the previous version to efficiently update the real DOM.\n\n**Why not update the entire DOM whenever state changes somewhere in the app?**\n\n- Updating the entire DOM on every state change would be wasteful and slow — the DOM is expensive to touch (layout recalculation, repainting), and most of the UI usually hasn't changed at all.\n- So instead of re-rendering everything, React uses **Reconciliation.**\n\n**Example:**\nEntire DOM\" here means **the whole DOM tree of your app** — i.e., **every single node**, from top to bottom, regardless of whether that part of the UI actually changed or not.\n\nSo if your app has, say, a header, sidebar, a list of 100 items, and a footer — and you click a button that only changes *one* item's text — \"updating the entire DOM\" would mean:\n\n- Re-creating/touching the header\n- Re-creating/touching the sidebar\n- Re-creating/touching **all 100 list items** (even the 99 that didn't change)\n- Re-creating/touching the footer\n\n...instead of just touching the **one** node that actually needs to change.\n\nSo yes — \"entire DOM\" ≈ \"the whole application's rendered structure,\" not just the part affected by the state change.\n\n**Why that's bad (the actual \"why\" for your earlier question):**\nEven though only 1 thing changed, the browser would be forced to redo layout/paint work for *everything*, including the 99 unchanged items — wasted work that gets slower as your app grows bigger.\n\nThat's exactly the problem Reconciliation + Diffing solves: it compares old vs new trees to find that *only 1 node changed*, and tells the real DOM \"just update this one\" — leaving the other 99 completely untouched.\n\n**React Fiber**\n\n- React Fiber is the internal reconciliation engine of React.\n- It breaks rendering work into small units called fibers, allowing React to pause, resume, and prioritize updates. This makes rendering non-blocking and improves responsiveness, especially for large or complex UI updates.\n\n**Example**:\n\nImagine you have a typing input *and* a big list re-rendering at the same time:\n\n```\nfunction App() {\n  const [text, setText] = useState('');\n  const [items, setItems] = useState(bigArrayOf10000Items);\n  return (\n    <>\n      <input value={text} onChange={e => setText(e.target.value)} />\n      <BigList items={items} />\n    </>\n  );\n}\n```\n\n### The corresponding Fiber tree\n\n```javascript\nFiber: App\n  │\n  child ↓\n  │\nFiber: Fragment (<>)\n  │\n  child ↓\n  │\nFiber: input ──sibling──→ Fiber: BigList\n                              │\n                              child ↓\n                              │\n                          Fiber: item[0] ──sibling──→ Fiber: item[1] ──sibling──→ ... ──→ Fiber: item[9999]\n```\n\n### What happens when you type into the input ->\n\n1. `setText('h')` fires → React schedules an update on the `input` fiber → marks it **high priority** (user input)\n2. Meanwhile, say `items` was *also* just updated → React schedules work across all 10,000 item fibers → marks this **low priority** (just a data refresh, not urgent)\n3. React starts walking the low-priority list: `item0Fiber → item1Fiber → item2Fiber → ...`\n4. After finishing, say, `item347Fiber` → React checks: *\"anything higher priority waiting?\"* → yes, the `input` update\n5. React **pauses** mid-list (right after item347), jumps over and processes the `inputFiber` update **immediately** → your keystroke shows up on screen instantly\n6. Then React **resumes exactly where it left off** — continues from `item348Fiber` onward\n\n**React Diffing**\n\n- React’s diffing algorithm is a heuristic used during reconciliation to efficiently compare the previous and new Virtual DOM trees.\n- Instead of performing an expensive full comparison, React assumes that -\n- Elements with different types produce different subtrees and replaces them entirely.\n- For elements of the same type, it updates only the changed props.\n- For lists, it relies on keys to track elements and minimize re-renders.\n\n  ***Rule 1: Different element types → destroy and rebuild (state is destroyed*)**\n- If the type changes at a given position, React doesn't try to compare what's inside — it tears down the whole old subtree and builds the new one fresh.\n\n  ### ***Rule 2: Same element type → keep the DOM node, update only what changed (****state is preserved*)\n- If the type stays the same, React keeps the **same underlying DOM node** and just updates its props.\n\n**Example A: Different DOM element at the same position**\n\n```\nBefore:           After:\n<div>             <header>\n  <SearchBar />      <SearchBar />\n</div>            </header>\n<main>...</main>  <main>...</main>\n```\n\nThe `<div>` became a `<header>` — different **HTML tag type**. Even though `<SearchBar />` is identical inside both, React doesn't bother checking that. Because the **parent's type changed**, React assumes:\n\n**\"This entire subtree is no longer valid.\"**\n\nSo it:\n\n- **Destroys** the old `<div>` and everything inside it (including `<SearchBar />`'s mounted instance)\n- **Builds a completely new** `<header>` subtree from scratch, including a brand-new `<SearchBar />`\n\n### Example B: Different React element (component) at the same position\n\n```\nBefore:           After:\n<div>             <div>\n  <SearchBar />      <ProfileMenu />\n</div>            </div>\n<main>...</main>  <main>...</main>\n```\n\nHere, the **outer** `<div>` **stays the same type** — but the *component* inside it changed from `<SearchBar />` to `<ProfileMenu />`. Same rule applies: **different component type at the same position = different tree**.\n\nReact:\n\n- Destroys SearchBar's entire instance (state, DOM nodes, everything)\n- Mounts a fresh ProfileMenu instance from scratch\n\n**Example C: Lists — comparing children, and why key matters**\n\nFor children of the same parent, React's default behavior is to compare them **by index position**, unless you give them a key.\n\n**Without keys (compares by position):**\n\n```javascript\n// Before\n<ul>\n  <li>Apple</li>\n  <li>Banana</li>\n</ul>\n// After (Cherry added to front)\n<ul>\n  <li>Cherry</li>\n  <li>Apple</li>\n  <li>Banana</li>\n</ul>\n```\n\nReact compares position-by-position:\n\n- Position 1: \"Apple\" → \"Cherry\" → **update text**\n- Position 2: \"Banana\" → \"Apple\" → **update text**\n- Position 3: nothing → \"Banana\" → **insert new node**\n\nResult: **3 operations**, even though really only 1 new item was added — the rest just \"shifted.\"\n\n**Key Prop**\n\n- Special prop that we use to tell the diffing algorithm that an element is unique.\n- When a key stays the same across renders, the element will be kept in the DOM (even if the position in the tree changes). --> **Using keys in List.**\n\n**Example:**\n\n```javascript\n// Before — keys come from each item's own stable id\n<li key=\"a\">A</li>\n<li key=\"b\">B</li>\n<li key=\"c\">C</li>\n\n// After (B removed from the data array)\n<li key=\"a\">A</li>\n<li key=\"c\">C</li>   ← C keeps its OWN key, \"c\" — never changes to \"b\"     \n \n// key=\"b\" → existed in old, does NOT exist in new → removed/destroyed including internal state\n```\n\n- When a key changes between renders, the element will be destroyed and a new one will be created. --> **Using keys to reset state.**\n\n**Example:**\n\n```\n// Before\n<li key=\"user-1\">Alice</li>\n\n// After — same position, but key value changed\n<li key=\"user-1-edited\">Alice</li>\n```\n\nHere , `<li key=\"user-1\">Alice</li>` (the old one) is destroyed, and\n`<li key=\"user-1-edited\">Alice</li>` is a **brand new** element created from scratch.\n\n**More Examples:**\n\n```javascript\n// items = [\"a\", \"b\"]\n<Item label=\"a\" />\n<Item label=\"b\" />\n// items = [\"c\", \"a\", \"b\"]  (c added to front)\n```\n\n**Without keys** (compares by position):\n\n```javascript\n<Item label=\"c\" />  // was \"a\" → props changed → RE-RENDERS\n<Item label=\"a\" />  // was \"b\" → props changed → RE-RENDERS\n<Item label=\"b\" />  // new → RENDERS\n```\n\n→ All 3 render, even though only \"c\" is actually new.\n\n**With keys** (tracks by identity):\n\n```\n<Item key=\"c\" label=\"c\" />  // new → RENDERS\n<Item key=\"a\" label=\"a\" />  // same key, same props → SKIPPED\n<Item key=\"b\" label=\"b\" />  // same key, same props → SKIPPED\n```\n\n→ Only \"c\" renders. \"a\" and \"b\" are just repositioned, untouched.\n\n**Rules for Render Logic**\n\n- ![Attached note diagram](/assets/f2ddb01c782d34105ce3bc2f1044f578.png)\n\n### Pure function\n\nA function is **pure** if:\n\n1. **Same input → always same output.**\n2. **No side effects** — it doesn't change anything outside itself, Or Doesn't trigger any external changes\n\n```javascript\n// ✅ Pure component\nfunction Greeting({ name }) {\n  return <h1>Hello, {name}</h1>;\n}\n\n// Input: { name: \"Alice\" }  → Output: <h1>Hello, Alice</h1>\n// Input: { name: \"Bob\" }    → Output: <h1>Hello, Bob</h1>\n```\n\nEvery time you call `Greeting({ name: \"Alice\" })`, you get the exact same result. That's purity.\n\n**Impure Function**\n\n- The function is impure **because** it contains one or more side effects\n\n```\n// ❌ Impure - relies on external variable\nlet count = 0;\nfunction Counter() {\n count++;          // modifies external state\n return <div>{count}</div>;\n}\n```\n\n```\n// ❌ Impure - output depends on external time\nfunction Clock() {\n return <div>{Date.now()}</div>;  // different every render\n}\n```\n\n### Side effect\n\n- A **side effect** is **any interaction with the world outside the function** — anything other than just computing and returning a value. Common examples:\n\n```\n- console.log(\"Hello\"); // side effect (I/O)\n- \n- document.title = \"New\"; // DOM mutation\n- \n- fetch(\"/api\"); // network request\n- \n- localStorage.setItem(...) // storage\n- \n- setTimeout(...) // timer\n```\n\n![Attached note diagram](/assets/24fc5b30bd0b723396c4972a9373364e.png)\n\n### Stale state\n\n**\"Stale\"** = old/outdated. Stale state happens when you're reading a state variable, but the value you're reading is **from a previous render**, not the latest one.\n\n**Batched State updates**\n\nReact groups multiple state updates together and processes them in one render instead of many.\n\n```\nfunction handleClick() {\n  setCount(c => c + 1);\n  setFlag(f => !f);\n  setName(\"Alice\");\n  // React batches all 3 → ONE re-render, not three\n}\n```\n\nIn some rare situations automatic batching may not be needed, in such situations we need to wrap the state update in **flushSync().**\n\n**Functional Update**\n\n- Use the **functional update** form whenever the new state depends on the previous state.\n\n  Example:\n\n```javascript\n- // ✅ Functional update — each call uses the result of the PREVIOUS call in the queue\n- setLikes(prev => prev + 1); // 0 → 1\n- setLikes(prev => prev + 1); // 1 → 2\n- setLikes(prev => prev + 1); // 2 → 3\n- // final result: 3\n```\n\n**A function (functional update):**`setLikes(prev => prev + 1)`\n\n**Event Propagation & Delegation**\n\n## Event Propagation\n\n**Definition:** The full journey an event takes through the DOM tree — top to target, then back up. It has 3 phases:\n\n1. Capturing phase (top → down)\n2. Target phase (at the element)\n3. Bubbling phase (bottom → up)\n\n**Example:**\n\n```\n<html>\n  <body>\n    <div id=\"root\">\n      <header class=\"topbar\">\n        <div class=\"options\">\n          <button class=\"btn\">1</button>\n          <button class=\"btn\">2</button>\n          <button class=\"btn\">3</button>\n        </div>\n      </header>\n    </div>\n  </body>\n</html>\n```\n\nUser **clicks the #1 button**\n\n**Phase 1: Capturing Phase (top → down)**\n\n- The event doesn't start at the button you clicked — it starts at the very **top** of the tree (document) and travels **downward**, passing through every ancestor, until it reaches the actual element you clicked.\n- By default, listeners **do NOT fire** during this phase.\n\n```\ndocument → html → body → div#root → header.topbar → div.options → button.btn (target)\n```\n\n### Phase 2: Target Phase\n\n- The event reaches the actual element that was interacted with (clicked)— the `<button>`. This is the **target** — [e.target](https://e.target) in your event handler will be this exact button.\n\n**Phase 3: Bubbling Phase (bottom → up)**\n\n- After reaching the target, the event then travels **back up**, the reverse path:\n\n```\nbutton.btn (target) → div.options → header.topbar → div#root → body → html → document\n```\n\n- This is the **\"bubbling phase\"** — the event \"bubbles up\" through every ancestor.\n- **Listeners fire here by default.**\n\n### Example\n\n```html\n<div id=\"outer\">\n  <div id=\"inner\">\n    <button id=\"btn\">Click</button>\n  </div>\n</div>\n```\n\n```javascript\nouter.addEventListener(\"click\", () => console.log(\"outer\"));\ninner.addEventListener(\"click\", () => console.log(\"inner\"));\nbtn.addEventListener(\"click\", () => console.log(\"btn\"));\n```\n\nClick the button → logs:\n\n```\nbtn\ninner\nouter\n```\n\nAll three fire because the click **bubbles up** through `inner` and `outer` after firing on `btn`.\n\n**Event Delegation**\n\n- Attach **one** listener to a shared parent instead of many listeners on each child.\n\n```\n<div class=\"options\">\n  <button class=\"btn\">1</button>\n  <button class=\"btn\">2</button>\n  <button class=\"btn\">3</button>\n</div>\n```\n\n```\ndocument.querySelector(\".options\").addEventListener(\"click\", (e) => {\n  if (e.target.matches(\".btn\")) {\n    console.log(\"Clicked:\", e.target.textContent);\n  }\n});\n```\n\nClick button \"2\" → event bubbles from button → .options → listener fires → [e.target](https://e.target) tells you exactly which button was clicked.\n\n### Why delegation works\n\n- The listener sits on a **parent**, but fires during the **bubbling phase** as the event passes through it.\n- [e.target](https://e.target) = the actual clicked child (even though the listener is on the parent).\n- Works automatically for buttons added **later** — no need to attach new listeners.\n\n## React Note\n\n- React apps rarely need manual delegation — React's internal event system already handles this efficiently under the hood.\n- Delegation is much more common in **vanilla JS** apps.\n\n**How React handle Events**\n\n- React does **NOT** attach a separate event listener to every single element you write `onClick`, `onChange`, etc. on.\n- Instead, React uses its own internal **event delegation** system — it attaches **listeners at the root of your app** (where you call `ReactDOM.createRoot()`), and uses bubbling to catch every event centrally.\n\n### Step by step: what actually happens\n\n```\nfunction App() {\n  return (\n    <div className=\"options\">\n      <button onClick={() => console.log(\"clicked 1\")}>1</button>\n      <button onClick={() => console.log(\"clicked 2\")}>2</button>\n      <button onClick={() => console.log(\"clicked 3\")}>3</button>\n    </div>\n  );\n}\n```\n\n## What actually happens\n\n### 1. One listener for the whole app\n\nReact adds **one single event listener** to the root of your app (not to every button).\n\n2. You click a button\n\n- The browser creates a **native click event**\n- That event starts **bubbling up** the DOM\n\n3. Event reaches the root\n\n- When the event reaches the root container, React’s listener catches it\n\n4. React figures out what to do - React internally asks:\n\n“Which component triggered this?\n\n- It checks its internal structure (**Fiber tree**)\n- Finds the correct component\n- Calls your handler\n\n```javascript\n() => console.log(\"clicked 2\")\n```\n\n### 5. Event keeps bubbling (important)\n\nReact does NOT stop the browser event\n\n- It continues bubbling up to `document`\n- Unless you call:\n\n```javascript\ne.stopPropagation();\n```\n\nIf your app uses `onClick` in 500 places and `onChange` in 200 places, React attaches:\n\n- **1** native `click` listener at the root (covers all 500 `onClick`s)\n- **1** native `change`-related listener at the root (covers all 200 `onChange`s)\n\n**Synthetic Event**Synthetic Events are React’s cross-browser wrapper around native DOM events.\n\n```javascript\nfunction handleClick(e) {\n  console.log(e);\n}\n\n<button onClick={handleClick}>Click</button>\n```\n\nWhen you click the button, `e` gets passed into `handleClick`. The question is: **what exactly IS this** `e`**?**\n\n### In plain vanilla JS (no React)\n\n```\nbutton.addEventListener(\"click\", (e) => {\n  console.log(e); // this is the RAW, native browser Event object\n});\n```\n\nThis `e` comes **straight from the browser.**In React — `e` is NOT that same raw object\n\n```\nfunction handleClick(e) {\n  console.log(e); // this is a SyntheticEvent — React's OWN wrapper object\n}\n```\n\nWhen your `onClick` handler receives `e`, that's **not** the raw native browser event — it's a **SyntheticEvent**, a wrapper object React creates around the native event.\n\n```\nReal click happens\n   ↓\nBrowser creates native Event object\n   ↓\nReact catches it (at the root, via bubbling)\n   ↓\nReact creates a SyntheticEvent, wrapping the native one inside it\n   ↓\nYOUR handleClick(e) receives the SyntheticEvent — not the raw native one\n```\n\n- ### Why React uses them\n\n- Normalizes differences across browsers\n- Provides a consistent event interface\n- Uses **event delegation** for better performance\n\n- The difference is that most synthetic events bubble, including focus, blur, and change, which do not bubble as native browser events. Only the scroll event does not bubble\n\n![Attached note diagram](/assets/7a41f5ee938ff02bdfc485c7a029130d.png)\n\n![Attached note diagram](/assets/8e481f912f9fc1805b55c91d9a525973.png)\n\n**Why can the Commit Phase *not* be interrupted, but the Render Phase *can* be (via Fiber)?**\n\n- Because the DOM would be left half-updated and the user would see a visually broken page.\n\n**What is a \"fiber\" — is it the same thing as a React Element? What's the relationship between the Fiber tree and the Virtual DOM tree?**\n\n- React Elements are lightweight, disposable, recreated every render.\n- Fibers are persistent, mutable units that React keeps across renders to track state/work/priority. The Fiber tree IS the actual reconciliation structure\n\n**Why does React *require* components to be pure functions of props/state? What would break if they weren't?**\n\n- React render functions must be pure because render isn't guaranteed to run exactly once — React can re-render, pause, double-invoke (Strict Mode), or discard render work for scheduling reasons.\n- If side effects lived inside render, they'd fire unpredictably — multiple times, or for throwaway renders that never even reach the screen.\n- That's why side effects belong in useEffect, which only runs after the DOM update.\n\n**In vanilla JS event delegation, why does attaching one listener to the parent still let you know exactly which child was clicked?**\n\n- Because the click event bubbles up from the actual clicked element through all its ancestors, the parent's listener fires during that bubbling — and [event.target](https://event.target) still tells you exactly where the event originated from, even though the listener itself isn't attached directly to that specific button.\n\n---\n\n**Section 12 Notes :**\n\n![Attached note diagram](/assets/c3116028e1751d52d33f3ec99986bcd9.png)\n\n**Effects and Data fetching**\n\n**useEffect**\n\n- **useEffect** lets you run side effects in function components.\n- Runs **after** the DOM has been updated.\n- The **dependency array** controls when it re-runs:\n\n- `[]` → runs once, after mount (Initial render).\n- `[a, b]` → runs after mount, then again whenever `a` or `b` changes\n- no array at all → runs after every render.\n\n**Axios flow**\n\n- `axios.get(url)` is called → returns a Promise **immediately** (state: `pending`)\n- Because it returns a Promise, you need `await` to unwrap it — and `await` only works inside an `async` function.\n- `await` pauses *that function* until the Promise's state changes to `fulfilled`\n- Once fulfilled, `await` evaluates to the resolved value, and execution continues to the next line.\n- `res` = the whole response object (status code, headers, AND the body)\n- [res.data](https://res.data) = just the `data` property on that object = the actual JSON payload the server returned\n- `Search` field inside that JSON (the array of movies).\n\n```javascript\nconst fetchMovies = async () => {\n      const res = await axios.get(\n        `https://www.omdbapi.com/?apikey=${KEY}&s=interstellar`\n      );\n        setMovies(res.data.Search);\n    };\n    fetchMovies();\n```\n\n![Attached note diagram](/assets/ca1d27b11e6cab858dd4c2a7ef04110e.png)\n\n- Each effect can return a so-called **cleanup function**, which is a function that will be called before the component re-renders or unmounts.\n- The real reason why effects exist is to keep a component **synchronized** **with some external system**.\n\n**StrictMode**\n\n- In development when StrictMode is enabled, React will render your components **twice** to help you catch bugs.\n- Runs `useEffect`/`useState` initializers, reducers, and other functions twice.\n\n**Network throttling** is a feature (usually in browser DevTools) that deliberately **slows down your network connection** to simulate slower real-world condition\n\n**Error handling**\n\n**try / catch / finally**\n\n```\ntry {\n  // code that might fail\n} catch (err) {\n  // runs only if something in try threw\n} finally {\n  // always runs — success or failure\n}\n```\n\n- try — code you're attempting.\n- catch (err) — runs only if something inside try throws. err is just a parameter name you choose; JS automatically passes the thrown value into it.\n- finally — runs no matter what (success, caught error, or even a re-thrown error). Use it for cleanup that must happen regardless\n\n```javascript\nthrow new Error(\"Something went wrong\");\n```\n\n1. Immediately stops normal execution at that line.\n2. Hands the error off to the nearest `catch` that can receive it.\n3. `throw` is a **signal hand-off**, not an action — it doesn't log, display, or update anything by itself.\n\n```javascript\n// Caught immediately — same try/catch      try {      throw new Error(\"oops\");     } catch (err) {  console.log(err.message); // \"oops\"   }\n```\n\n**Rule of thumb:** never `throw` unless you know exactly what's going to catch it.\n\n`fetch` **vs** `axios` **— different default behavior**\n\n- `fetch` only cares about one thing when deciding whether to **reject** the Promise: *did a response come back at all?* It doesn't care *what* that response says.\n\n```\nconst res = await fetch(\"https://www.omdbapi.com/apikey=BADKEY&s=interstellar\");\nconsole.log(res.status); // 401 — bad API key\nconsole.log(res.ok);     // false\n```\n\n- In the above example, `await fetch(...)` completes normally, and execution moves to the next line — even though the server just told you \"this failed\" (401 Unauthorized).\n- Because `fetch` treats getting any response — good news or bad — as a fulfilled Promise.\n\n***When does*** `fetch` ***actually reject (throw)?*** *Only when no response comes back at all:*\n\n- No internet connection\n- DNS lookup fails (wrong domain, doesn't exist)\n- Request blocked by browser (e.g. your earlier mixed-content http/https issue)\n- CORS rejection\n\n**So the gap you have to manually fill:** fetch won't tell you \"hey, that response was actually a failure\" — you have to check it yourself:\n\n```\nconst res = await fetch(url);\nif (!res.ok) {\n  throw new Error(\"Something went wrong with fetching movies\");\n}\n```\n\n- `res.ok` is the manual check that says \"was the status code actually in the success range (200–299)?\" If not, *you* decide to throw\n- `res.ok` is a **boolean property** that exists on every response object returned by `fetch`.\n- Status `200` (OK), `201` (Created), `204` (No Content), etc. → `res.ok` is `true`\n- Status `404` (Not Found), `401` (Unauthorized), `500` (Server Error), etc. → `res.ok` is `false`\n\n### Axios throws automatically on any non-2xx status\n\nNo manual check needed:\n\n```\ntry {\n  const res = await axios.get(url);\n  setMovies(res.data.Search); // only reached if status was 2xx\n} catch (err) {\n  console.error(err.message);\n}\n```\n\nAxios errors carry extra structure:\n\n```\ncatch (err) {\n  if (err.response) {\n    console.error(err.response.status); // e.g. 404\n    console.error(err.response.data);   // server's error body\n  } else {\n    console.error(err.message); // true network error — no response at all\n  }\n}\n```\n\n**UseEffect Dependency array**\n\n- Every state variable and prop used inside the effect MUST be included in the dependency array\n\n![Attached note diagram](/assets/0832e2e83f5ecc05779cce66a7adc1db.png)\n\n![Attached note diagram](/assets/6da71f02f4700bc92b269bf5c915d458.png)\n\n![Attached note diagram](/assets/b2344495d9d0355ffcc4d5fe5e992c95.png)\n\n**Race Condition**\n\n1. A **race condition** happens when **multiple asynchronous operations are running at the same time, and you cannot guarantee which one finishes first**.\n2. The problem occurs when an **older operation finishes after a newer one and overwrites the newer result with stale data**.\n3. Example\n\n   ![Attached note diagram](/assets/5871c907586c3ce89055a7359befbbee.png)\n4. So to prevent race conditions we use AbortController.\n\n`AbortController` Purpose:\n\n1. **Cancel an older request when a new request starts** → helps prevent race conditions.\n2. **Cancel an ongoing request in** `useEffect` **cleanup** → when the component unmounts.\n\n   For above #b point example :\n\n   ![Attached note diagram](/assets/b2215769f69b991865b60c682f31f957.png)\n\n1. Create a controller:\n\n```javascript\nconst controller = new AbortController();\n```\n\n1. Pass its `signal` to the request:\n\n```javascript\naxios.get(url, { signal: controller.signal });\n```\n\n1. Cancel the request:\n\n```javascript\n controller.abort();\n```\n\n**Full Example:**\n\n```\nuseEffect(() => {\n    const controller = new AbortController();     const fetchData = async () => {\n      try {\n        setIsLoading(true);\n        const res = await axios.get(`https://jsonplaceholder.typicode.com/users`, {\n          signal: controller.signal,\n        });\n        setUsers(res.data);\n        setIsLoading(false);\n      } catch (err) {\n        if (axios.isCancel(err)) return;\n     \n        setError(\"Failed to load\");\n      }\n    };\n    fetchData();\n     \n    return () => controller.abort();\n }, []);\n```\n\n**Clean-up function**\n\nRuns on two different occasions ->\n\n- Before the effect is executed again.\n- After a component has unmounted.\n\n  You **must clean up** for:\n- `addEventListener`\n- `setInterval` / `setTimeout`\n- subscriptions (WebSocket, Firebase, etc.)\n- manual DOM mutations\n- AbortController (fetch cancellation)\n\n  For EventListeners\n\n  When you do:\n\n```javascript\ndocument.addEventListener('keydown', callback);\n```\n\nIf your `useEffect` runs again and you don’t clean up, you’ll attach **multiple event listeners**, which leads to bugs.\n\n**Closure**\n\n- A closure in JavaScript means that a function will always remember all the variables that were present at the time and the place data function was created.\n\n### State Initialization Cheat Sheet\n\n**Rule of thumb:** match `useState`'s initial value to what that state *conceptually* represents — a list, a single item, or a scalar. Then guard against bad API data at the `setX(...)` call\n\n| API returns | Initialize as | Why | Guard at `setX(...)` |\n| --- | --- | --- | --- |\n| A list of things (search results, users, movies) | `[]` | Empty list is a natural, valid state — no special case needed | `setX(`[res.data.items](https://res.data.items) `?? [])` |\n| A single object (one profile, one movie, one weather reading) | `null` | `{}` lies — it pretends data exists when it doesn't. `null` = \"nothing loaded yet,\" unambiguous | validate *content* (e.g. `if (`[res.data.Response](https://res.data.Response) `=== 'False') throw ...`) |\n| A single string | `\"\"` or `null` | `\"\"` is fine if \"no value yet\" and \"empty value\" mean the same thing in your UI | `setX(`[res.data.title](https://res.data.title) `?? \"\")` |\n| A single number | `null` (not `0`) | `0` can be a real, valid value — using it as \"not loaded\" is ambiguous | `setX(`[res.data.count](https://res.data.count) `?? null)` |\n\n**Walk through what happens without a guard, using your actual weather app:**\n\n```\nconst res = await axios.get(`https://geocoding-api.open-meteo.com/v1/search?name=${input}`);\nsetWeatherInfo(res.data.results); // no guard\n```\n\nIf someone searches for a nonsense string like `\"xzqwlmnop\"`, the geocoding API finds no matching places.\nWhat does it return for `results` in that case? It's very likely `undefined` (the field is just absent from the JSON when there's nothing to report) — not an empty array, because not every API bothers to always include an empty array; some just omit the field entirely. You don't know this until you actually test it or read the docs closely.\n\n```javascript\nsetWeatherInfo(undefined); // state is now literally undefined\n```\n\nYour component re-renders. Now:\n\n```javascript\n{weatherInfo.map((data) => ...)} // undefined.map() → CRASH\n```\n\nThe **entire app goes blank**, with a red error screen — not just \"no results shown,\" but a complete render failure, because React can't render a component that threw an error partway through.\n\n**This is why the guard happens *at*** `setX(...)`**, not later:**\n\n```javascript\nsetWeatherInfo(res.data.results ?? []);\n```\n\n---\n\n**Section 13: Custom Hooks, Refs and more State notes**\n\n### Hooks Run in Call Order\n\n- React doesn't identify hooks by name — it identifies them by **position**. Each component's Fiber stores a linked list of hook objects, created in the exact order the hooks were called during the first render:\n\n```\nWhat happens on first render\n\nWhen your component runs for the first time:\n\nuseState();   // 1\nuseEffect();  // 2\nuseRef();     // 3\nuseState();   // 4\n\nReact stores them internally like this:\n\n1 → 2 → 3 → 4 → null\n\n👉 A simple list in the exact order they were called\n```\n\n- When the component runs again:\n\n- React starts from the top of the list\n- Matches each hook by position\n\n```javascript\n- useState();   // gets hook #1\n- useEffect();  // gets hook #2\n- useRef();     // gets hook #3\n- useState();   // gets hook #4\n```\n\n- It does NOT care about variable names.\n- Only the order matters.\n\n  **Why the Rules of Hooks exist:**\n- If you change the order:\n\n```javascript\n if (condition) {\n   useEffect(); // ❌ breaks order\n }\n```\n\nNow React gets confused:\n\n- It expects hook #2 to be useEffect\n- But maybe it’s missing or shifted\n- Leads to bugs and wrong state being used\n\n```\n// ✅ Always called, same order, every render\nconst [user, setUser] = useState(null);\nconst [count, setCount] = useState(0);\nif (isLoggedIn) {\n  // conditional logic goes here, not the hook itself\n}\n```\n\n- **Key rule:** hooks must always run **top-level, unconditionally, in the same order** on every render — never inside conditionals, loops, or nested functions.\n\n**More about useState**\n\n- Whatever we pass inside the useState is the initial state. React will only look at that initial state only on initial render.\n\n  Example:\n\n```\n- function Counter() {\n-   const [count, setCount] = useState(0); // 0 is only used on FIRST render\n- \n-   return (\n-     <div>\n-       <p>Count: {count}</p>\n-       <button onClick={() => setCount(count + 1)}>+1</button>\n-     </div>\n-   );\n- }\n```\n\n- In the above example -\n- React only reads that `0` argument the very first time this component mounts.\n- After that, it never looks at the argument again — the only way the value changes is through `setState`.\n\n  Functional Update\n- **Multiple updates to the same state, queued together → always use the functional form** (`prev => ...`).\n- React just always hands the functional updater the true current state at call time,\n\n  #### Example:\n\n```\nsetAvgRating(Number(imdbRating));                        // Update 1\nsetAvgRating(avgRating => (avgRating + userRating) / 2);  // Update 2\n```\n\n**How it resolves:**\n\n```\nold state:      avgRating = 0\nUpdate 1:        → Number(imdbRating)  = 7.5\nUpdate 2:        → (7.5 + userRating) / 2   ✅ uses 7.5, not old state\n```\n\n- Update 2's `avgRating` parameter is the **output of Update 1**, because it's a function — React feeds it the latest queued value, not the render's stale variable.\n- #### The trap — same thing without functional form\n\n```\nsetAvgRating(Number(imdbRating));           // Update 1 → 7.5\nsetAvgRating((avgRating + userRating) / 2); // ❌ uses OLD avgRating (0), ignores Update 1 entirely\n```\n\n- Here `avgRating` is just the closure's stale value (`0`), so Update 2 computes `(0 + userRating) / 2` — silently wrong.\n- **So, functional updates receive the latest value from the update queue**.\n\n**Local storage**\n\n- `localStorage` is a browser API for storing key-value data that **persists across page reloads and browser sessions**. Everything is stored as **strings** only.\n- #### The 4 core methods\n\n```\n// Save data\nlocalStorage.setItem(\"key\", \"value\");\n\n// Read data\nlocalStorage.getItem(\"key\"); // returns string, or null if key doesn't exist\n\n// Remove one item\nlocalStorage.removeItem(\"key\");\n\n// Clear everything\nlocalStorage.clear();\n```\n\nFor objects/arrays, you must manually convert with `JSON.stringify` / `JSON.parse`:\n\n```\nconst movie = { title: \"Inception\", rating: 9 };\n\n// Save — convert object to JSON string\nlocalStorage.setItem(\"movie\", JSON.stringify(movie));\n\n// Read — parse JSON string back into an object\nconst stored = JSON.parse(localStorage.getItem(\"movie\"));\nconsole.log(stored.title); // \"Inception\"\n```\n\n**Lazy Initializer**\n\n- A lazy initializer is when you pass a **function** to `useState` so React calculates the initial state **only once (on first render)**.\n\n  **Syntax:**\n\n```javascript\nconst [state, setState] = useState(() => {\n  // expensive calculation\n  return initialValue;\n});\n```\n\n- #### Better performance\n\n- Prevents unnecessary computation\n- Important for:\n\n- heavy calculations\n- parsing large data\n- reading from localStorage\n\n### Important detail\n\n- Lazy initializer runs **only on mount**\n- NOT on re-renders\n- NOT when state updates\n\n**Example:**\n\n```\n  const [todos, setTodos] = useState(() => {\n    const saved = localStorage.getItem(\"todos\");\n    return saved ? JSON.parse(saved) : [];\n  });\n```\n\n**Reads** saved data from `localStorage` → initialize state\n\n![Attached note diagram](/assets/8acb113bf1bf95fd27f77bbe62a13d25.png)\n\n**useRef**\n\n- `useRef` gives you a **mutable container that persists across renders**, but — **updating it does NOT trigger a re-render**.\n- Two big use cases:\n\n- Creating a variable that stays the same between renders (e.g. previous state, setTimeout id, etc.)\n- Selecting and storing DOM elements.\n\n- Refs usually only appear in event handlers or effects, not in JSX.\n\n![Attached note diagram](/assets/98e9b832227c73e3e022c3d4e12e530a.png)\n\nImmutable = you never directly mutate the existing value. You always replace it with a brand-new value.\nPersists across renders = the value survives on every render - it's not wiped out and reset like a normal local variable would be.\nAny code that touches the real DOM through a ref must run inside `useEffect` (or an event handler) — never directly in the render body.\nWhat counts as “touching DOM”?\n\n- `.focus()`\n- `.scrollIntoView()`\n- reading layout (`getBoundingClientRect`)\n- manually changing styles\n\nAll of these = **side effects.**\n\nExample:\n\n```javascript\nfunction App() {\n  const ref = useRef(null);\n\n  useEffect(() => {\n    ref.current.focus(); // ✅ DOM is ready\n  }, []);\n\n  return <input ref={ref} />;\n}\n```\n\n**Timeline:**\n\n```javascript\nRender      → ref.current = null\nCommit      → React creates real <input>, sets ref.current = DOM node\nPaint       → shown on screen\nuseEffect() → runs NOW, ref.current.focus() works ✅\n```\n\n**For Page-Load Focus: Use the native** `autoFocus` **attribute**\n\n- For the **single purpose** of \"focus this input when it first appears,\" `autoFocus` does exactly that.\n- ### When you'd still need `useRef` + `useEffect` instead\n\n- If focus needs to happen **conditionally**, based on some logic (not just \"always on mount\") — e.g. only focus if a certain state is true.\n- If you need the ref **for other reasons too** (like the \"press Enter to refocus\" pattern.\n\n**Custom Hooks**\n\n![Attached note diagram](/assets/89477fa6e5895b5ab2c7190a16866e67.png)\n\nUse a custom hook when you have reusable React logic/behavior that belongs together and you want multiple components to use it.\n\n- ### Separation of concerns\n\n- UI → component\n- logic → hook\n\n- **Steps to use custom Hook**\n\n- Starts with `use`\n- Uses hooks internally\n- Accepts inputs (optional)\n- Returns useful values\n- No UI inside\n\n**Inside custom hook - When to return array vs object**\n\n### When to Return an Array ->\n\n**Use an array when there's a fixed, small number of values (usually 2) with an obvious order.**\n\n```javascript\nreturn [value, setValue]; // useState's own pattern\n```\n\n**Signs an array is right:**\n\n- Exactly 2 (sometimes 3) values.\n- There's a natural, conventional order everyone would expect (state first, setter second — like `useState`).\n- The caller will almost always want **all** of the values, in that order.\n- Renaming on destructure is common/expected (`const [count, setCount]`, `const [name, setName]` — same shape, different names each time).\n\n### When to Return an Object ->\n\n**Use an object when there are 3+ values, no fixed \"obvious\" order, or the caller might only want some of them.**\n\n```javascript\nreturn { movies, isLoading, error }; // useMovies' pattern\n```\n\n**Signs an object is right:**\n\n- 3 or more distinct values being returned.\n- No natural ordering convention (unlike `[value, setter]`, there's no universally \"obvious\" order for `movies`/`isLoading`/`error`).\n- The caller might want to pull out just one or two, skipping others, without worrying about position:\n\n```javascript\nconst { error } = useMovies(query); // only grab error, ignore the rest — clean\n```\n\n- Not a rule rule, but use **default export** for components and **named export** for custom hooks.\n\n**Debounce**\n\n- Debounce is a technique that delays execution of a function until **after a specified time has passed.** Prevent excessive API calls, improves performance.\n\n  How It Works\n- Event happens (e.g., user types)\n- Start a timer\n- If the event happens again before the timer ends:\n\n- cancel the previous timer\n- start a new one\n\n- Only the **last event** after the pause executes",
+    "source": "Jonas Udemy React Notes",
+    "isImported": true,
+    "toc": [
+      {
+        "level": 3,
+        "title": "Only triggers for `undefined`"
+      },
+      {
+        "level": 3,
+        "title": "What is a Fallback Default?"
+      },
+      {
+        "level": 4,
+        "title": "Type Checking in React"
+      },
+      {
+        "level": 3,
+        "title": "The corresponding Fiber tree"
+      },
+      {
+        "level": 3,
+        "title": "What happens when you type into the input ->"
+      },
+      {
+        "level": 3,
+        "title": "Example B: Different React element (component) at the same position"
+      },
+      {
+        "level": 3,
+        "title": "Pure function"
+      },
+      {
+        "level": 3,
+        "title": "Side effect"
+      },
+      {
+        "level": 3,
+        "title": "Stale state"
+      },
+      {
+        "level": 2,
+        "title": "Event Propagation"
+      },
+      {
+        "level": 3,
+        "title": "Phase 2: Target Phase"
+      },
+      {
+        "level": 3,
+        "title": "Example"
+      },
+      {
+        "level": 3,
+        "title": "Why delegation works"
+      },
+      {
+        "level": 2,
+        "title": "React Note"
+      },
+      {
+        "level": 3,
+        "title": "Step by step: what actually happens"
+      },
+      {
+        "level": 2,
+        "title": "What actually happens"
+      },
+      {
+        "level": 3,
+        "title": "1. One listener for the whole app"
+      },
+      {
+        "level": 3,
+        "title": "5. Event keeps bubbling (important)"
+      },
+      {
+        "level": 3,
+        "title": "In plain vanilla JS (no React)"
+      },
+      {
+        "level": 3,
+        "title": "Axios throws automatically on any non-2xx status"
+      },
+      {
+        "level": 3,
+        "title": "State Initialization Cheat Sheet"
+      },
+      {
+        "level": 3,
+        "title": "Hooks Run in Call Order"
+      },
+      {
+        "level": 3,
+        "title": "Important detail"
+      },
+      {
+        "level": 3,
+        "title": "When to Return an Array ->"
+      },
+      {
+        "level": 3,
+        "title": "When to Return an Object ->"
+      }
+    ],
+    "excerpt": "Only triggers for undefined undefined → uses default null , 0 , false , \"\" → DO NOT use default What is a Fallback Default? A fallback default is a value used when the original value is missing, undefined, null, or other"
+  },
+  {
+    "id": "imported-003",
+    "title": "In React (useEffect pattern)",
+    "category": "React fundamentals",
+    "content": "```\nuseEffect(() => {\n  const timer = setTimeout(() => {\n    // run logic (e.g., API call)\n  }, delay);\n\n  return () => clearTimeout(timer);\n}, [dependency]);\n```\n\n---\n\n**SECTION 16: Advance useReducer Hook**\n\n```javascript\nconst [state, dispatch] = useReducer(reducer, initialState);\n```\n\n- At that exact moment, `state` and `initialState` happen to point to the *same object* in memory. That's why `state === initialState` is `true` on render 1 only.\n- state → current state\n\n  dispatch → function that tells the reducer an action happened\n\n  The flow is :\n\n  ![Attached note diagram](/assets/907d765c2f94894950e5f044ed03142f.png)\n\n```\ncase 'increment':\n  return { ...state, count: state.count + step };\n```\n\n- `{ ...state, count: ... }` creates a **brand new object**, builds a fresh object in memory. React then makes `state` point to *this new object*.\n\n  `initialState` is never touched — it's just sitting there unchanged, still `{ count: 0, step: 1 }`.\n\n![Attached note diagram](/assets/58d9a1393835d58ff6a9314afbabd9c3.png)\n\n![Attached note diagram](/assets/7e87fdbc84fd05f8b95222c6a7375221.png)\n\nSo the flow becomes:\n\n```javascript\nUser Action → dispatch(action) → reducer(state, action) → newState\n```\n\n![Attached note diagram](/assets/e42116b3a4b669cd038e524dbe79a601.png)\n\n![Attached note diagram](/assets/272425ecbf84894c4072e1096f01f119.png)\n\nThe reducer function must be pure, should not have any async logic.\n\n---\n\n**SECTION 17: React Router**\n\n- **Routing in React** is the process of navigating between different pages in a React application **without reloading the entire web page**.\n- For example, imagine you have a website with these pages:\n\n- Home (`/`)\n- About (`/about`)\n- Contact (`/contact`)\n\n- Instead of loading a new HTML page each time, React updates only the necessary components on the page.\n\n### Why is routing needed?\n\nWithout routing:\n\n- Clicking a link reloads the entire webpage.\n- The application becomes slower and loses its current state.\n\nWith routing:\n\n- Navigation is fast.\n- Only the required component is rendered.\n- The application behaves like a single-page application (SPA).\n\n**Single-Page Application (SPA):**\n\n- The browser loads a single **HTML page once**, and after that, **React updates the UI using JavaScript** instead of reloading the page.\n\n**How it works -**\n\n**Step 1: User clicks a link**\n\n```javascript\n<Link to=\"/about\">About</Link>\n```\n\n## Step 2: URL changes (without reload)\n\n- Browser URL becomes `/about`\n\n**Step 3: React Router intercepts it**\n\n- React Router listens to URL changes\n- Matches route:\n\n```javascript\n<Route path=\"/about\" element={<About />} />\n```\n\n## Step 4: React updates the DOM\n\n- Old component → removed\n- New component → rendered\n\n👉 Only this changes:\n\n```javascript\n- <Home />\n+ <About />\n```\n\n**`<Link>` `<NavLink>`**\n\n- **`<Link>`** Replaces `<a>` tag in React apps.\n- Updates URL.\n\n```javascript\n<Link to=\"/about\">About</Link>\n```\n\n👉 Key idea: *navigation without refresh*\n\n- **`<NavLink>`** Same as `<Link>`**+ adds active styling.**\n- Automatically knows **which route is active**\n\n```\n<NavLink to=\"/about\" className={({ isActive }) => isActive ? \"active\" : \"\"}>\n  About\n</NavLink>\n```\n\n👉 Key idea: *navigation + active state*\n\nSo the flow is:\nUser clicks `<Link>`\n\n↓\n\nURL changes (/about)\n\n↓\n\nReact Router checks all `<Route>`\n\n↓\n\nMatch found → `<Route path=\"/about\">`\n\n↓\n\nRender `<About />`\n\n## CSS Modules\n\n- Styles **locally by default**\n- Prevents **class name conflicts**\n- Each class gets a **unique generated name**\n\n```css\n/* Button.module.css */\n.btn {\n  color: red;\n}\n```\n\n```\nimport styles from \"./Button.module.css\";\n\n<button className={styles.btn}>Click</button>\n```\n\n👉 Result: `.btn` won’t clash with other `.btn` in app\n\n**Global CSS inside CSS Modules**\n\n- Use `:global` to **escape local scope**\n- Needed for:\n\n- `body`, `html` styles\n- resets\n- shared utility classes\n\n```\n:global(body) {\n  margin: 0;\n}\n\n:global(.container) {\n  max-width: 1200px;\n}\n```\n\n**CSS Modules** → locally scoped CSS, global when needed.\n\n**Global CSS**  → globally scoped CSS.",
+    "source": "Jonas Udemy React Notes",
+    "isImported": true,
+    "toc": [
+      {
+        "level": 3,
+        "title": "Why is routing needed?"
+      },
+      {
+        "level": 2,
+        "title": "Step 2: URL changes (without reload)"
+      },
+      {
+        "level": 2,
+        "title": "Step 4: React updates the DOM"
+      },
+      {
+        "level": 2,
+        "title": "CSS Modules"
+      }
+    ],
+    "excerpt": "useEffect = { const timer = setTimeout = { // run logic e.g., API call }, delay ; return = clearTimeout timer ; }, dependency ; SECTION 16: Advance useReducer Hook javascript const state, dispatch = useReducer reducer, i"
+  },
+  {
+    "id": "imported-004",
+    "title": "Nested Routing",
+    "category": "React Router",
+    "content": "### 1. What is Nested Routing?\n\n- A way to **render child UI inside a parent layout**\n\n```javascript\n/app/cities → AppLayout + Cities\n```\n\n---\n\n### 2. Route Structure = Component Structure\n\n```\n<Route path=\"app\" element={<AppLayout />}>\n  <Route path=\"cities\" element={<Cities />} />\n</Route>\n```\n\n⬇ becomes\n\n```\n<AppLayout>\n  <Cities />\n</AppLayout>\n```\n\n---\n\n### 3. `<Outlet />` (Core Concept)\n\n- Provided by React Router.\n- ### `<Outlet />` renders the element of the matched child route.\n\n```\nimport { Outlet } from \"react-router-dom\";\n\nfunction AppLayout() {\n  return (\n    <div>\n      <h1>Layout</h1>\n      <Outlet />\n    </div>\n  );\n}\n```\n\n👉 Child components render **inside** `<Outlet />`\n\n---\n\n### 4. How Matching Works\n\nURL: `/app/cities`\n\n- Matches:\n\n- `app` (parent)\n- `cities` (child)\n\n- Renders:\n\n```javascript\nAppLayout\n  └── Cities (inside Outlet)\n```\n\n---\n\n### 5. Important Behavior\n\n- Parent always renders\n- Child renders **inside parent**\n- No `<Outlet />` → child won't appear ❌\n\n---\n\n### 6. Index Route (Default Child)\n\n```javascript\n<Route index element={<Home />} />\n```\n\n- Renders when visiting `/app`\n- Acts like a default child\n\n## One-line summary\n\nNested routes = parent layout + child UI rendered via `<Outlet />`\n\n---\n\n**Rules for Outlet** `<Outlet />`\n\n- Only use `<Outlet />` in parent routes.\n- Without `<Outlet />`, children won’t render.\n\nOutlet = a placeholder. Put it wherever on the page you want the matched child route to appear — as long as it's somewhere inside the parent route's component tree.\n\n---",
+    "source": "Jonas Udemy React Notes",
+    "isImported": true,
+    "toc": [
+      {
+        "level": 3,
+        "title": "1. What is Nested Routing?"
+      },
+      {
+        "level": 3,
+        "title": "2. Route Structure = Component Structure"
+      },
+      {
+        "level": 3,
+        "title": "3. `<Outlet />` (Core Concept)"
+      },
+      {
+        "level": 3,
+        "title": "4. How Matching Works"
+      },
+      {
+        "level": 3,
+        "title": "5. Important Behavior"
+      },
+      {
+        "level": 3,
+        "title": "6. Index Route (Default Child)"
+      },
+      {
+        "level": 2,
+        "title": "One-line summary"
+      }
+    ],
+    "excerpt": "1. What is Nested Routing? A way to render child UI inside a parent layout javascript /app/cities → AppLayout + Cities 2. Route Structure = Component Structure <Route path=\"app\" element={<AppLayout / } <Route path=\"citie"
+  },
+  {
+    "id": "imported-005",
+    "title": "Step-by-Step Flow (When You Click \"Cities\")",
+    "category": "React Router",
+    "content": "## 1. You click the link\n\n```javascript\n<NavLink to=\"cities\">Cities</NavLink>\n```\n\n### Important:\n\n- `\"cities\"` is **relative path**\n- Since you are inside `/app`, React Router interprets it as:\n\n```javascript\n/app/cities\n```\n\n## 2. URL changes\n\nBrowser URL becomes:\n\n```javascript\n/app/cities\n```\n\n👉 No full page reload (SPA behavior)\n\n## 3. React Router starts matching routes\n\nYour route config:\n\n```\n<Route path=\"app\" element={<AppLayout />}>\n  <Route path=\"cities\" element={<p>List of cities</p>} />\n  <Route path=\"countries\" element={<p>Countries</p>} />\n</Route>\n```\n\n### Matching happens in hierarchy:\n\n### Step 3.1 → Match parent\n\n```\n/app  ✅ matches\n```\n\nSo React renders:\n\n```\n<AppLayout />\n```\n\n## 4. Inside `AppLayout`\n\nSomewhere inside `AppLayout`:\n\n```\n<Sidebar />\n```\n\n## 5. Inside `Sidebar`\n\n```\n<AppNav />\n<Outlet />   // 👈 THIS is key\n```\n\n👉 React now asks:\n\n\"Which child route of `/app` should go into this `<Outlet />`?\"\n\n## 6. Match child route\n\nURL:\n\n```\n/app/cities\n```\n\nChild route:\n\n```\n<Route path=\"cities\" element={<p>List of cities</p>} />\n```\n\n✅ Match found\n\n## 7. React injects content into `<Outlet />`\n\nSo this:\n\n```javascript\n<Outlet />\n```\n\nBecomes:\n\n```javascript\n<p>List of cities</p>\n```\n\n## ✅ Final Render Tree\n\n```javascript\nAppLayout\n └── Sidebar\n      ├── Logo\n      ├── AppNav (Cities / Countries buttons)\n      ├── 👉 Outlet → <p>List of cities</p>\n      └── Footer\n```\n\n`some()` is an **array method that checks whether at least one element passes a condition**.\n\nIt returns either: true or false.\n\n### Simple example\n\n```\nconst numbers = [10, 20, 30];\n\nconst result = numbers.some((num) => num > 20);\n\nconsole.log(result); // true\n```\n\n**If the requirement is to** removing duplicate entries from a list so only unique ones remain.\n\n- **The core trick:** \"dedupe by some condition\" = **reduce + some() + push**, with this exact skeleton:\n\n```\narr.reduce((acc, item) => {\n  const exists = acc.some((el) => /* comparison with item */);\n  if (!exists) acc.push(item);\n  return acc;\n}, []);\n```\n\n**When this is the right tool:**\n\n- You're deduping based on a **property** of objects (role, country, id, category, etc.) — not the whole object itself\n- You want to keep the **first occurrence** and control exactly what gets stored\n- You might want to transform the item as you push it (like you did with `{country, emoji}` instead of the whole city object)\n\n**Steps to use params in react router**\n\nThree steps:\n\n**1. Define the route with a** `:param` **placeholder**\n\n```javascript\n<Route path=\"/quiz/:quizId\" element={<Quiz />} />\n```\n\n**2. Navigate to a URL that fills in that placeholder.**\n\n```javascript\n<Link to=\"/quiz/science\">Science Quiz</Link>\n```\n\nor programmatically:\n\n```javascript\nnavigate(`/quiz/${quizId}`);\n```\n\n**3. Read the param inside the component with** `useParams`\n\n```\nimport { useParams } from \"react-router-dom\";\n\nfunction Quiz() {\n  const { quizId } = useParams();\n  // quizId === \"science\"\n}\n```\n\n**Steps to use query params in react router**\n\n- There's no special route setup needed— any path already accepts a query string.\n\n1. Set the query string in the URL.\n\n```javascript\n<Link to={`/products?sort=${sortOption}&category=${category}`}>        Shoes sorted by price    </Link>\n```\n\n1. Read it inside the component with `useSearchParams`\n\n```javascript\nimport { useSearchParams } from \"react-router-dom\";\n\nfunction Products() {\n  const [searchParams, setSearchParams] = useSearchParams();\n  const sort = searchParams.get(\"sort\"); // \"price\" }\n```\n\n- Optionally, you can also set the query strings:\n\n```javascript\nsetSearchParams({sort:\"price\",page:1});\n```\n\n- Directly rewrites the browser's URL query string, live, from inside your component — no `<Link>` click needed.\n- Usage: `setSearchParams({ sort: \"price\", page: 1 })` → URL becomes\n\n  `?sort=price&page=1`.\n- **Important: it replaces the entire query string, it does not merge.** If the URL already had `?sort=price&category=shoes` and you call `setSearchParams({ sort: \"cost\" })`, `category` is wiped out — not preserved. If you want to keep existing params, you must read them first and spread them back in:\n\n```javascript\n  setSearchParams({ ...Object.fromEntries(searchParams), sort: \"cost\" })\n```\n\n```javascript\nconst [searchParams, setSearchParams] = useSearchParams();\n```\n\nYou get two things:\n\n```javascript\nsearchParams\n→ reads values from the URL\n\nsetSearchParams\n→ changes values in the URL\n```\n\n## Updating Search Params Without Losing Existing Values\n\nWhen using `useSearchParams()`, passing an object directly to `setSearchParams()` **replaces the current search parameters**.\n\n```javascript\nsetSearchParams({ status: \"Pending\" });\n```\n\nIf the URL is:\n\n```javascript\n/orders?search=pizza\n```\n\nit becomes:\n\n```javascript\n/orders?status=Pending\n```\n\nbecause the existing `search` parameter was replaced.\n\n### To modify only one parameter\n\nPass a callback to `setSearchParams()`:\n\n```\nsetSearchParams((params) => {\n  params.set(\"status\", \"Pending\");\n  return params;\n});\n```\n\nThe callback receives the **current search parameters**, allowing you to change one while preserving the others.\n\nuseNavigate\n\n- `useNavigate` is a hook that returns a function you can call to change routes programmatically — useful when navigation should happen as a result of logic, like after a successful form submission.\n\n### Basic setup\n\n```\nimport { useNavigate } from \"react-router-dom\";\n\nfunction LoginForm() {\n  const navigate = useNavigate();\n\n  function handleSubmit() {\n    // do some logic first, e.g. check login\n    navigate(\"/dashboard\");\n  }\n\n  return <button onClick={handleSubmit}>Log In</button>;\n}\n```\n\n- `useNavigate()` gives you a function — call it `navigate` — and calling `navigate(\"/dashboard\")` changes the URL to `/dashboard`\n\n### With params\n\n```javascript\nfunction startQuiz(quizId) {\n  navigate(`/quiz/${quizId}`);\n}\n```\n\nSame template literal rule as before — backticks, and `quizId` is a real variable holding a value.\n\n### With query strings\n\n```javascript\nnavigate(`/products?sort=price&category=shoes`);\n```\n\n### Going back\n\n```javascript\nnavigate(-1); // like clicking the browser's back button\n```\n\n### `Link` vs `useNavigate` — quick rule\n\n|  | `<Link>` | `useNavigate` |\n| --- | --- | --- |\n| Trigger | User clicks it directly | Triggered by your code |\n| Use case | A visible clickable link | After form submit, after a condition, after a timeout |\n\n### Combining Two CSS Classes on One Element\n\n**In your CSS module:**\n\n```\n.btn { padding: 8px 16px; border-radius: 4px; }\n.primary { background: blue; color: white; }\n.back { background: gray; }\n```\n\n**In your component:**\n\n```css\nclassName={`${styles.btn} ${styles[type]}`}\n```\n\n- `styles.btn` → always applied (base style)\n- `styles[type]` → applied dynamically based on the `type` prop (`\"primary\"` or `\"back\"`)\n- Template literal joins them with a space → `\"btn primary\"` or `\"btn back\"`\n\n**Usage:**\n\n```\n<Button type=\"primary\">Add</Button>\n<Button type=\"back\">Back</Button>\n```\n\nEach instance gets its own `type`, so each renders with its own combo of classes — base + variant, stacked on the same element.\n\n---\n\n**Section 18: Advance State Management: Context API**\n\n- First thing to check on project is node modules installed or not, if not then run\n\n  npm i.\n- If you want to know if the project is built on Vite or not is by checking package.json file and check scripts: if it starts with ***react-scripts*** then its **create react app**. That means we should start the application by running npm start.\n\n![Attached note diagram](/assets/6afaf6f304d3ad19c9ef410502c93bc0.png)\n\n**Context API:**\n\n**Context API is a way to share data across components without passing props manually at every level.**\n\n![Attached note diagram](/assets/4c7acc9b305ce909a950b348e6075439.png)\n\n![Attached note diagram](/assets/aa1c5ff1f82dca9401d9491d3585f7b9.png)\n\n## With Context API\n\nYou provide data once, and any component can access it directly:\n\n```\n// 1. Create context\nconst UserContext = createContext();\n\n// 2. Provide it\n<UserContext.Provider value={user}>\n  <App />\n</UserContext.Provider>\n\n// 3. Consume it anywhere\nconst user = useContext(UserContext);\n```\n\n**Deciding Where to Wrap Context** `Provider`\n\n1. **List consumers** — find every component that calls `useContext(YourContext)`\n2. **Find shared parent** — locate the closest common ancestor of all those components in the JSX tree\n3. **Wrap there** — place `<YourContext.Provider>` at (or above) that shared parent\n4. **Don't go higher than needed** — components outside the `Provider` can't access it anyway, so no benefit to wrapping more than necessary\n\n### How Context Works (3 Steps)\n\n**1. Create the context**\n\n```javascript\nconst PostContext = createContext();\n```\n\n- Returns an object with a built-in `.Provider` (auto-generated by React)\n\n**2. Provide the value**\n\n```\n<PostContext.Provider value={{ posts, searchQuery, onAddPost, ... }}>\n  {children}\n</PostContext.Provider>\n```\n\n- `.Provider` is the only way to feed data in — via the `value` prop\n- Makes `value` available to any component nested inside, no matter how deep\n\n**3. Consume the value**\n\n```\nconst context = useContext(PostContext);\n```\n\n- `context` = the entire `value` object passed to `.Provider`\n- Can destructure just what's needed: `const { posts } = useContext(PostContext);`\n- Works in any component nested inside the `Provider` — no props needed\n\n### Recipe: Context + Provider + Custom Hook Pattern\n\n1. **Create the context** — `const XContext = createContext();`\n2. **Create a Provider component** — accepts `{ children }` as prop\n3. **Move all related state + handlers** into the Provider (from wherever they used to live)\n4. **Build the** `value` **object** — bundle state + setters + handlers together\n5. **Render** `<XContext.Provider value={...}>{children}</XContext.Provider>` — pass the bundle down, render children inside\n6. **Create a custom hook** — `function useX() { return useContext(XContext); }`\n7. **Add a safety check** in the hook — throw an error if `context === undefined` (guards against using it outside the Provider)\n8. **Export only** `Provider` **+ custom hook** — don't export the raw context (keeps usage consistent via the hook)\n9. **Wrap the consuming part of the tree** with `<XProvider>...</XProvider>` in the parent component\n10. **Consume data using** `useX()` — call the custom hook in any nested component that needs it.\n\n- **Local State:** Only accessible in component and child component\n- **Global State:** Accessible to every component in the application\n- Remote State: Data that comes from a server (API / backend). Fetched asynchronously.\n- **UI State:** State that controls the interface behavior**.**Lives **inside your app.**Synchronous\n\n**If you are not sure to use local or global state, ask this question -**\n\n*If I render this component twice, and I change the state in one — should the other one also change?*\n\n- *No, they should behave independently → local state (useState inside that component)*\n- *Yes, they should always match / stay in sync → global/shared state (Context)*\n\n| State | Tools |\n| --- | --- |\n| Local component | `useState`, `useReducer`, `useRef` |\n| Parent component (lifted) | `useState`, `useReducer`, `useRef` |\n| (global, preferably UI state) | Context API + `useState`/`useReducer` |\n| 3rd-party library (global, remote or UI) | Redux, React Query, SWR, Zustand |\n| URL (shareable, global UI state) | React Router |\n| Browser (persists across sessions) | localStorage, sessionStorage |\n\n![Attached note diagram](/assets/2a1e9e8ce766872b0273e2361659b2fb.png)\n\nIn React, if you don't specify a return value in a functional component, or if you return `null` or `undefined`, React will return an empty fragment (`<></>`) by default.\nThis behavior is useful when you want a component to render nothing.\n\n## HTTP POST Request\n\n- **POST** is an HTTP method used to **send/create new data to a server.**\n- Common uses:\n\n- Creating a user account\n- Submitting forms\n- Adding a new record\n\n### Example (fetch):\n\n```javascript\nfetch(\"/api/users\", {\n  method: \"POST\",\n  headers: {\n    \"Content-Type\": \"application/json\"\n  },\n  body: JSON.stringify({\n    name: \"John\",\n    age: 25\n  })\n});\n```\n\n### Key points:\n\n- `method: \"POST\"` → tells server this is a POST request\n- `headers` → tells server the data format\n- `JSON.stringify()` → converts JavaScript object into JSON text for sending. Should use stringify, because **HTTP can only send text**, not JavaScript objects.\n- Server reads data from the request **body**\n\nWith **Axios**:\n\n```javascript\naxios.post(\"/api/users\", {\n  name: \"John\",\n  age: 25\n});\n```\n\n**How Promises Work -**\n\n- Any `async function` always returns a Promise the instant it's called.\n- Right when it's returned, the Promise is in its `pending` state — meaning \"not resolved yet, still waiting on the real work (the [axios.post](https://axios.post) call) to finish.\n- `await` is specifically the tool that says \"pause here, don't run the next line, until this Promise moves from `pending` to `resolved` (or `rejected`, if it fails).\n- Once the Promise resolves, execution resumes right where it paused, and moves on to whatever comes after the `await` line.\n\n**Buttons Inside a Form — Submit vs. Non-Submit**\n\n**For the button(s) meant to submit:**\n\n```\n<form onSubmit={handleSubmit}>\n  <button type=\"submit\">Add</button>   {/* or just omit type — same default */}\n```\n\n**For any button NOT meant to submit — two options:**\n\n**Option A (preferred):** `type=\"button\"`\n\n```html\n<button type=\"button\" onClick={() => navigate(-1)}>Back</button>\n```\n\nThis tells the browser at the HTML level: \"this button is not a submit button, period.\" It never even attempts to submit\n\n**Option B (works, but relies on remembering it):** `preventDefault()`\n\n```\n<button onClick={(e) => { e.preventDefault(); navigate(-1); }}>Back</button>\n```\n\nBlocks submission manually — works, but relies on remembering to include it.\n\n**Default habit:** mark every non-submit button `type=\"button\"` — don't rely on `preventDefault()` alone.\n\n**HTTP DELETE Request**\n\n- **DELETE** is an HTTP method used to **remove data from a server**.\n\n### Example (Axios):\n\n```javascript\nawait axios.delete(\"/cities/123\");\n```\n\n### Important:\n\nDeleting from the server does **not automatically update React UI**.\n\nYou need to update state:\n\n```javascript\nsetCities(cities => \n  cities.filter(city => city.id !== id)\n);\n```\n\n`useReducer` **+ Async**\n\nThe Pattern (Step-by-step)\n\n```javascript\nUser action / lifecycle event\n        ↓\nAsync work (fetch, delete, post)\n        ↓\nDispatch an action\n        ↓\nReducer updates state (synchronously)\n        ↓\nReact re-renders UI\n```\n\n**Async State Management Patterns (Component vs Context)**\n\n### 1. Dispatch Pattern (Component-driven)\n\n- Components handle **async logic (fetch/delete/add)**\n- Components call `dispatch` directly\n\n**Component → async work → dispatch → reducer → UI**\n\n1. ### Function Pattern (Context-driven)\n\n- Context provides **functions (addCity, deleteCity)**\n- Context handles **async + dispatch**\n\n**Component → context function → async work → dispatch → reducer → UI**\n\nContext function is that which contains async logic.\n\n1. If there is **no async logic**, then passing `dispatch` through Context is often enough, then use them in Components.\n\n### `id` from URL → string :\n\n### When you use React Router:\n\n```javascript\nconst { id } = useParams();\n```\n\nThe value comes from the URL:\n\n```javascript\n/app/cities/5\n```\n\nEverything in the URL is text, so:\n\n```javascript\nid = \"5\"   // string\n```\n\n**Fix:**\n\nConvert the URL id to a number:\n\n```javascript\nconst { id } = useParams();\nconst cityId = Number(id);\n```\n\n### Setup: think of browser history as a stack of pages you've visited\n\nImagine you do this, in order:\n\n1. Visit `/` (homepage)\n2. Click \"Login\" → go to `/login`\n3. Successfully log in → get redirected to `/app`\n\n### Without `replace: true`\n\n```javascript\nnavigate('/app');\n```\n\nYour browser's history now looks like this, in order:\n\n```javascript\n[1] /\n[2] /login\n[3] /app     ← you are here right now\n```\n\nEvery page you visit gets **added on top** of the stack — nothing gets removed.\n\n**Now, you click the browser's Back button.** Back always takes you to the *previous* entry in this stack:\n\n```javascript\n[1] /\n[2] /login   ← Back button takes you HERE\n[3] /app\n```\n\nSo you'd land back on `/login`.\n\n**What the user experiences:** they press Back, the screen flickers to `/login` for a split second, then instantly jumps back to `/app`. It looks broken — Back button feels like it's not working, or glitches.\n\n### With `replace: true`\n\n```javascript\nnavigate('/app', { replace: true });\n```\n\nThis means:  SWAP OUT whatever page is currently on top (`/login`) and put `/app` there instead.\n\n**Now click Back button:**\n\n```javascript\n[1] /        ← Back button takes you HERE\n[2] /app\n```\n\nYou go straight to `/` — the homepage.\n\n### **Protected Routes**\n\n**What it is:** A wrapper component that gates access to certain pages — only lets them render if the user is authenticated; otherwise redirects to login.\n\n**Why we need it:** Without it, anyone can visit a protected URL directly (typing it, bookmarking it) and see the content, even without logging in.\n\n**How it works:**\n\n```\nfunction ProtectedRoute({ children }) {\n  const { isAuth } = useFakeAuth();\n  const navigate = useNavigate();\n\n  useEffect(() => {\n    if (!isAuth) {\n      navigate('/login');\n    }\n  }, [isAuth, navigate]);\n\n  return isAuth ? children : null;\n}\n```\n\n- `isAuth` checked from context\n- `useEffect` handles the redirect (navigation is a side effect, runs after render)\n- `return isAuth ? children : null` — renders the actual page if logged in, renders nothing if not (avoids flashing protected content before redirect)\n\n**Steps to use it:**\n\n1. Create `ProtectedRoute.jsx` as above\n2. Wrap the parent route's `element` with it — not each child individually:\n\n```\n<Route\n  path=\"app\"\n  element={\n    <ProtectedRoute>\n      <AppLayout />\n    </ProtectedRoute>\n  }\n>\n  <Route path=\"cities\" element={<CityList />} />\n  {/* ...other nested routes, automatically protected too */}\n</Route>\n```\n\n**Key idea:** protecting the parent route protects all its nested children, since they only render through the parent's `<Outlet />` — no need to wrap each one separately.\n\n`FormData` is a built-in browser API — not something from React or a library — that lets you read all the values from a `<form>` at once, without wiring up `useState`/`onChange` for every input.\n\n```\nfunction handleSubmit(e) {\n  e.preventDefault();\n  const formData = new FormData(e.target); // e.target = the <form> element\n  console.log(formData.get(\"amount\"));     // reads the input with name=\"amount\"\n}\n```\n\n**PUT Request:**\n\n- A **PUT request** is used to **update (replace) an entire resource** on the server.\n- **PUT = replace entire resource**\n\n- If original user had:\n\n```javascript\n{ \"id\": 1, \"name\": \"John\", \"email\": \"john@old.com\", \"age\": 25 }\n```\n\n- And you send:\n\n```javascript\n{ \"id\": 1, \"name\": \"John Updated\" }\n```\n\n- 👉 Server may **overwrite everything** → `email` and `age` could be lost\n\n✔ That’s why PUT usually sends **full object**\n\nDELETE Request:\n\n**Delete — the two-part flow:**\n\n**1. Delete from the server**\n\n- Call `DELETE /resource/:id` using axios (or fetch) — this removes the record from the actual data source (`db.json` via json-server, or a real database)\n- `await` it, wrapped in `try/catch`, so you know whether it actually succeeded before doing anything else\n\n**2. Update the UI state**\n\n- The server deleting a record doesn't automatically update what's on screen — React only re-renders based on its own state, not the database\n- So after the server call succeeds, manually remove that same item from your local state array, typically with `.filter()`:\n\n**SECTION 19: Performance Optimization and advanced useEffect**\n\n![Attached note diagram](/assets/c71c1429d4f5c3d22c64e8564e3a072b.png)\n\n![Attached note diagram](/assets/c71c1429d4f5c3d22c64e8564e3a072b.png)\n\n![Attached note diagram](/assets/f09ab9a4855485429ce7117daa99d019.png)\n\n![Attached note diagram](/assets/976ab7e0f6838cd7bf92531d80fbe5ac.png)\n\nQuick revison of pipeline\nState change\n\n→ React calls component (render phase)\n\n→ React builds new virtual DOM\n\n→ React compares with previous version (diffing)\n\n→ React updates real DOM ONLY if something changed\n\nWasted Render example:\n\n```\nfunction App() {\n  const [count, setCount] = useState(0);\n\n  console.log(\"App rendered\");\n\n  return (\n    <div>\n      <button onClick={() => setCount(count)}>Click</button>\n      <p>{count}</p>\n    </div>\n  );\n}\n```\n\n### What happens when button is clicked?\n\n- `setCount(count)` → **same value**\n- React still **calls App again** (render happens)\n- React compares old vs new output\n- Sees **no change**\n- 👉 **DOM is NOT updated**\n\n### It is wasted because:\n\n- Component function ran again\n- No visible UI change\n- Work was done for nothing\n\nProfile Developer tools\n\n- We can  analyze renders and re-renders.\n- So we can see which components have rendered, see why they're rendered, and also how long each render took.\n\n![Attached note diagram](/assets/c560aa14102ec23d9da4c45c00c10ad6.png)\n\nAnd  memoizing a React component means to not re-render it if props stay the same across renderers.\n\nmemo only prevents re-renders caused by unchanged props. It does not prevent re-renders triggered by the component’s own state updates or by changes in context it consumes.\nExample: \nRe-render when its own state changes\n\n```\nimport React, { useState } from \"react\";\n\nconst Counter = React.memo(function Counter() {\n  const [count, setCount] = useState(0);\n\n  console.log(\"Counter render\");\n\n  return (\n    <div>\n      <p>{count}</p>\n      <button onClick={() => setCount(c => c + 1)}>+</button>\n    </div>\n  );\n});\n\nexport default function App() {\n  return <Counter />;\n}\n```\n\nOnly use memo when the component is heavy (slow rendering), re-renders often, and does so with the same props.\n\n![Attached note diagram](/assets/e8ce1762b34ab96e189e59f59058d25e.png)\n\nSo if props is unchanged between renders then memoized child does not re render.\n\n**The rule that actually matters for** `memo`**:**\n\n| Prop type | Comparison | Recreated inline in parent → still `===`? |\n| --- | --- | --- |\n| `boolean`, `number`, `string` | by value | ✅ Yes — always safe |\n| object `{}` | by reference | ❌ No — new object literal = new reference |\n| array `[]` | by reference | ❌ No — same issue |\n| function | by reference | ❌ No — same issue |\n\nFor **objects, arrays, and functions** — those are compared **by reference**, not by value.\n\nThe solution is : We need to memoize objects and functions, to make them stable\n\n(preserve) between re-renders (memoized {} == memoized {})\n\n### `memo` Syntax\n\n**Basic form:**\n\n```\nimport { memo } from \"react\";\n\nconst MyComponent = memo(function MyComponent(props) {\n  return <div>{props.name}</div>;\n});\n```\n\n`memo` is a function that takes your component function as an argument and returns a memoized component. You assign that returned value to a variable and use *that* as your component.\n\n**Why use it?**\n\nTo prevent unnecessary **component re-renders** when the parent renders but the component's props are unchanged.\n\n`useMemo` runs the function on the first render, stores the *returned value*, and reuses that stored value on subsequent renders — **as long as the dependencies in the array haven't changed.** If a dependency changes, it re-runs the function and caches the new result. Used to memoize the value.\n\n```javascript\nconst expensiveValue = useMemo(() => computeSomething(a, b), [a, b]);\n```\n\nTwo use cases:\n\n1. **Avoid recomputing expensive calculations** on every render.\n2. Preserve object/array reference stability\n\n`useCallback` runs on the first render, stores the **function itself, does same as useMemo.**\n\n|  | `memo` | `useMemo` | `useCallback` |\n| --- | --- | --- | --- |\n| Memoizes | **Component** | **Value** | **Function** |\n| Main question | \"Should this component render?\" | \"Should I calculate this value again?\" | \"Should I create a new function again?\" |\n| Checks | Props | Dependencies | Dependencies |\n\nState setter functions are automatically memoized.\n\n**Optimizing Context :**\n\n- You only need to optimize your context in case that three things are true at the same time.\n- First, the **state in the context needs to change all the time.**\n- Second, the **context has many consumers.**\n- and third, and probably most importantly **the app is actually slow and laggy.**\n- So only if all of these are true it is time to optimize context.\n\nWhen an object/array/function is a **dependency of** `useEffect` (or another hook), and that value gets recreated fresh on every render, it can cause an **infinite render loop**.\n\n**The problem:**\n\n```\nfunction Component() {\n  const [data, setData] = useState(null);\n\n  const options = { userId: 5 }; // ← new object every render\n\n  useEffect(() => {\n    fetchData(options).then(setData);\n  }, [options]); // ← options is \"different\" every render\n\n  return <div>{data}</div>;\n}\n```\n\nWalk through what happens:\n\n1. Component renders → `options` is a *new object* (even though `{ userId: 5 }` looks identical each time).\n2. `useEffect` compares `options` to last render's `options` via `===` — **different reference** → effect runs.\n3. Effect calls `setData(...)` → state updates → component re-renders.\n4. Re-render creates a *new* `options` object again → step 2 repeats → **infinite loop**.\n\n**The fix — memoize the value so its reference stays stable:**\n\n```javascript\nconst options = useMemo(() => ({ userId: 5 }), []); // same reference every render (deps never change)\n\nuseEffect(() => {\n  fetchData(options).then(setData);\n}, [options]); // now stable — effect only runs once\n```\n\nNow `options` keeps the *same reference* across renders (since `useMemo`'s own dependency array `[]` never changes), so the effect's dependency check sees \"same reference, no need to re-run\" — breaking the loop.\n\n**Bundle and Code Splitting**\n\n- **Bundle -** JS file containing the entire application code.\n- **Bundle Size -** Amount of JavaScript users have to download to start using the app. One of the most important things to be optimized, so that the bundle takes less time to download.\n- ### Code Splitting\n\n- **Definition:** Breaking a large JavaScript bundle into smaller chunks.\n- **Purpose:** Reduce the amount of JavaScript downloaded initially.\n- **Common use:** Split code by routes/features.\n- **Key benefit:** Faster initial page load.\n\n**Lazy Loading**\n\n- Loading a component only when it is actually needed instead of loading it with the initial JavaScript bundle.\n- This improves initial page load performance by reducing the amount of JavaScript downloaded upfront.\n\n```javascript\nconst Admin = lazy(() => import(\"./Admin\"));\n```\n\n- `import()` creates a separate chunk, and `lazy()` loads the component when needed.\n- Often used together with code splitting.\n\nSuspense\n\nShows a fallback UI while a lazy component is loading.\n\nExample\n\n```\nconst About = lazy(() => import(\"./About\"));\n\n<Suspense fallback={<p>Loading...</p>}>\n  <About />\n</Suspense>\n```\n\nWith routing, that usually means:\n\n```\nUser opens /home\n     ↓\nLoad Home code\n     ↓\nUser navigates to /about\n     ↓\nLoad About code\n     ↓\nRender About\n```\n\nWithout `lazy()`:\n\n```\nUser opens /home\n     ↓\nLoad Home code\nLoad About code\nLoad Products code\nLoad Contact code\n     ↓\nEven though user may never visit them\n```\n\n![Attached note diagram](/assets/a4f54d30b2c717bcf960e084f45dec6a.png)\n\n![Attached note diagram](/assets/946d95c6ab3c31d16375d92577efc0dd.png)\n\nuseEffect\n\n↓\n\nDoes it use a function/object?\n\n↓\n\nYES\n\n↓\n\nIs it recreated every render?\n\n↓              ↓\n\nNO             YES\n\n↓              ↓\n\nNo issue      Only used in effect?\n\n↓          ↓\n\nYES        NO\n\n↓          ↓\n\nMove inside   useCallback\n\n### `useEffect` with `[]` — Stale Closure\n\nA stale closure is when a function keeps using an OLD value from a previous render.\n\n```\nuseEffect(..., [])\n        ↓\nRuns only after initial render\n        ↓\nEffect callback captures values\nfrom that initial render\n        ↓\nThose captured values stay the same\nfor that callback\n```\n\n**Example:**\n\n```javascript\nuseEffect(() => {\n  console.log(count);\n}, []);\n```\n\nIf `count` was `0` on the initial render, this effect sees `0`, even if `count` later becomes `1`, `2`, etc.\n\n--------------------------------------------------------------------------------------------------------------------------------------SECTION 20: REDUX with Thunks-------------------------------\n\n- **Redux** is a state-management library used to manage **shared application state** in a centralized store.\n\n  It is most useful when:\n- Many components need the same state.\n- Many parts of the app can update that state.\n- State logic becomes complex.\n\nRedux is **not necessary for every React app**. For simple/local state, `useState`, `useReducer`, and Context are often enough.\n\n**useReducer:**\n\n```javascript\nEvent Handler\n     ↓\ndispatch(action)\n     ↓\nReducer\n     ↓\nNew State\n     ↓\nRe-render\n```\n\n**Redux:**\n\n```javascript\nEvent Handler\n     ↓\nAction Creator (optional)\n     ↓\ndispatch(action)\n     ↓\nRedux Store\n     ↓\nReducer\n     ↓\nNew State in Store\n     ↓\nSubscribed Components Re-render\n```\n\n### Important distinction\n\n- **Store → holds the state**\n- **Reducer → calculates the new state**\n\nSo think:\n\n```javascript\nRedux Store\n   ├── State\n   └── Reducers\n```\n\n**createStore**\n\n- `createStore` is the **old/core Redux way of creating the Redux store**.\n\n## What does `createStore` do?\n\nAt the simplest level:\n\n```javascript\nconst store = createStore(reducer);\n```\n\nIt creates a **Redux store** that:\n\n- holds the current state\n- receives actions through `dispatch()`\n- sends those actions to the reducer\n- stores the new state returned by the reducer\n\nExample:\n\n```\nfunction reducer(state = { count: 0 }, action) {\n  switch (action.type) {\n    case \"increment\":\n      return {\n        ...state,\n        count: state.count + 1,\n      };\n\n    case \"decrement\":\n      return {\n        ...state,\n        count: state.count - 1,\n      };\n\n    default:\n      return state;\n  }\n```\n\nNow create the store:\n\n```\nimport { createStore } from \"redux\";\n\nconst store = createStore(reducer);\n```\n\nNow you have:\n\n```\n             Redux Store\n          ┌───────────────┐\n          │ { count: 0 }  │\n          └───────────────┘\n                   ↑\n                reducer\n```\n\n## Dispatch an action\n\n```javascript\nstore.dispatch({ type: \"increment\" });\n```\n\nAn **action creator** is simply a **separate function that creates/returns the action object**. It can help keep your dispatch logic cleaner and reusable.\n\nExample:\nWith a separate action creator:\n\n```javascript\nfunction actionCreatorFunction() {\n  return {\n    type: \"...\",\n    payload: \"...\"\n  };\n}\n\nfunction eventHandler() {\n  dispatch(actionCreatorFunction());\n}\n```\n\nThe flow is:\n\n```javascript\neventHandler()\n    ↓\nactionCreatorFunction()\n    ↓\nreturns action object\n    ↓\ndispatch(action object)\n    ↓\nreducer\n```\n\n`combineReducers` is used when your Redux app has **multiple reducers**, and you want to combine them into **one root reducer** that the store can use.\n\nLets say you have two reducers: **accountReducer** and **customerReducer**\n\nYou combine the reducers using:\n\n```javascript\nconst rootReducer = combineReducers({          account: accountReducer,         customer: customerReducer,    });\n```\n\n**Slice**\n\nIn Redux Toolkit, a **slice** is a way to group everything related to **one piece of application state** in one place.\nA slice = state + reducers + automatically generated action creators for one feature.\n\n`react-redux` is the **bridge between React and Redux**.\n\n```javascript\nRedux\n  ↓\ncreates/manages the store\n  ↓\nReact-Redux\n  ↓\nconnects that store to React\n  ↓\nReact components\n```\n\n#### `react-redux`, there is a small setup:\n\n1. **npm install react-redux**\n\nUsually you install it together with Redux Toolkit:\n\n```\nnpm install @reduxjs/toolkit react-redux\n```\n\n1. #### Create the Redux store\n\n   #### either `configureStore()` or the old `createStore()`\n2. #### Wrap your React app with `Provider`.\n\n#### `Provider`\n\n`Provider` gives your React component tree access to the Redux store.\n\n```\nimport { Provider } from \"react-redux\";\n\n<Provider store={store}>\n  <App />\n</Provider>\n```\n\nThink:\n\n**\"Make this Redux store available to all components inside App.\"**\n\n#### `useSelector`\n\nUsed to **read data from the Redux store**.\n\nFor example we have two reducers -\n\n```javascript\nconst rootReducer = combineReducers({        account: accountReducer,        customer: customerReducer,    });\n```\n\nThis creates a state structure like:\n\n```javascript\n{\n  account: {\n    balance: 1000,\n    loan: 1500,\n    loanPurpose: \"Buy a Bike\"\n  },\n  customer: {\n    name: \"John\",\n    age: 30\n  }\n}\n```\n\nSo when you write:\n\n```javascript\nuseSelector((store) => store.account.balance);\n```\n\nThe `store` parameter is essentially that **entire state object**:\n\n```javascript\nstore = {\n  account: { ... },\n  customer: { ... }\n}\n```\n\n`store` in the selector represents the **entire Redux state**, which contains the state managed by both reducers.\n\n`useSelector` selects a value from the Redux state. If that selected value changes, the component re-renders.\n\n`useDispatch` React component gets access to the Redux store's `dispatch` **function**.\n\n**Middleware**\n\n![Attached note diagram](/assets/9f388e9bfd2be6d58c7f9b1502f46f25.png)\n\nSo Middleware is used for -\n\n- Perfect for asynchronous code\n- API calls, timers, logging, etc.\n- The place for side effects\n\n**Thunks** -\nRedux Thunk is a middleware package that allows you to dispatch functions (thunks)\n\nTraditional Redux +  Thunk setup\n\n1. Install Redux Thunk\n\n```javascript\nnpm install redux-thunk\n```\n\n1. Import and pass thunk middleware when creating the store\n\n```javascript\nconst store = createStore(\n  reducer,\n  applyMiddleware(thunk)\n);\n```\n\nRedux-devtools\nTo setup redux devtools old way:\n\n1. Install the package. Also install the **Redux DevTools browser extension** in Chrome\n\n```javascript\n npm install redux-devtools-extension\n```\n\n1. Store setup\n\n```\nimport { composeWithDevTools } from \"redux-devtools-extension\";\nconst store = createStore(        rootReducer,       composeWithDevTools(applyMiddleware(thunk))  );\n```\n\n**Redux ToolKit**\n\n- The modern and preferred way of writing Redux code.\n\nGives us 3 big things (but there are many more...):\n\n1. We can write code that \"mutates\" state inside reducers (will be\n\nconverted to immutable logic behind the scenes by \"Immer\" library)\n\n1. Action creators are automatically created\n2. Automatic setup of thunk middleware and DevTools\n\nSetup:\n\n- Install\n\n```javascript\nnpm install @reduxjs/toolkit react-redux\n```\n\n- ## Create the store\n\n  ## `src/store.js`\n\n```\nimport { configureStore } from \"@reduxjs/toolkit\";\nimport accountReducer from \"./accountSlice\";\n\nconst store = configureStore({\n  reducer: {\n    account: accountReducer,\n  },\n});\n\nexport default store;\n```\n\nThis replaces your old:\n\n```javascript\ncreateStore(...)\ncombineReducers(...)\napplyMiddleware(...)\ncomposeWithDevTools(...)\n```\n\n`configureStore()` handles those common pieces for you, including reducer combining, thunk middleware, and DevTools integration.\n`configureStore()` creates and configures the Redux store. The store holds the current Redux state and the reducers that calculate how the state changes when actions are dispatched.\n\n`createSlice()` creates the reducer and action creators.\n\nsetup:\n\n```javascript\nconst accountSlice = createSlice({\n  name: \"account\",\n  initialState,\n  reducers: {\n    deposit()\n  },\n});\n```\n\n**name:**\n\n**→ Name of the slice/feature.**\n\n**→ Used as the prefix for generated action types.**\n\n**initialState:**\n\n**→ Property name expected by createSlice().**\n\n**→ You define the starting state.**\n\n**reducers:**\n\n**→ Property where you define the state-changing reducer functions.**\n\n**→ The reducer function name is used with the slice name to create the action type.**\n\n**→ Example :** \"**account**\" + **deposit**() becomes **account/deposit.**\n\n`createSlice` normally generates action creators that take one payload argument. `prepare()` is used when we want the action creator to accept multiple arguments and convert them into one payload object.\n\nWith `prepare`:\n\n```\nprepare(amount, purpose) {\n  return {\n    payload: {\n      amount,\n      purpose,\n    },\n  };\n}\n```\n\nIt takes **two parameters**:\n\n```javascript\namount  → 1500\npurpose → \"Buy a Bike\"\n```\n\nand packages them into **one payload object**:\n\n```javascript\n{\n  amount: 1500,\n  purpose: \"Buy a Bike\"\n}\n```\n\nSo:\n\n```javascript\nrequestLoan(1500, \"Buy a Bike\")\n          ↓\n       prepare()\n          ↓\none payload object\n          ↓\naction.payload\n```\n\nThat's the whole purpose of `prepare`.\n\nThunks in Redux tool kit are automatically provided by redux, no installation needed.\n\n| **Context API +** `useReducer` | **Redux Toolkit** |\n| --- | --- |\n| Best for **simple shared state** | Best for **complex global state** |\n| Mainly used to **avoid prop drilling** | Used for **centralized application state management** |\n| Good when state is shared by a **small part of the app** | Good when state is shared across **many unrelated components** |\n| Less setup; uses **built-in React features** | More structure and tooling |\n| Good for **theme, language, auth/user info, subtree state** | Good for **cart, products, orders, complex filters** |\n| No built-in Redux-style middleware/DevTools | **Middleware + Redux DevTools** available |\n| You organize the architecture yourself | Provides **standardized patterns** with Redux Toolkit |\n| Can become harder to manage as shared state grows | Designed for **complex state and many actions/updates** |\n\n------------SECTION 22: REACT ROUTER WITH DATA LOADING---------\n\ncreateBrowserRouter\n\n- `createBrowserRouter` uses a configuration-based approach.\n- Instead of defining routes directly inside JSX, you define them in a JavaScript array of objects.\n- Use it when you need React Router's data APIs.\n- Route-based data loading with `loader`.\n- `BrowserRouter` uses a component-based approach. You define your routes inside your JSX using `Routes` and `Route`.\n- Use it when you need basic client-side routing.\n- A few pages, such as Home, About and Contact.\n- Simple navigation.\n\nLayout route + `children` in React Router\n\n- A **layout route** is a parent route that provides the common UI for several child routes.\n\nFor example, imagine your pizza app has:\n\n```\n             AppLayout\n        ┌───────┼─────────┐\n      Home     Menu      Cart\n```\n\nThe navbar and footer are common to all three pages.\n\nInstead of repeating them in every page, you create a layout:\n\n```\nfunction AppLayout() {\n  return (\n    <div>\n      <Header />\n\n      {/* Child route will appear here */}\n      <main>\n        <Outlet />\n      </main>\n    </div>\n  );\n}\n```\n\nThe important part is:\n\n```javascript\n<Outlet />\n```\n\n`<Outlet />` means:\n\n**\"Render whichever child route currently matches the URL here.\"**\n\nWhere does the child actually appear?\n\n- Suppose the URL is:\n\n```javascript\n/menu\n```\n\nReact Router matches:\n\n```javascript\nAppLayout\n   +\nMenu\n```\n\nLoader\n\n- A **loader is a function attached to a route that loads data for that route**.\n- Data is loaded before the route component renders.\n- Whereas with useEffect - Component renders first → then data is fetched.\n\nSteps to implement -\n\n- **Step 1 - Create the loader inside the page's fil**e\n\nFor example, if `Menu.jsx` needs the menu data:\n\n```\n// Menu.jsx\n\nexport async function loader() {\n  const res = await fetch(\"/api/menu\");\n\n  if (!res.ok) {\n    throw new Error(\"Failed to fetch menu\");\n  }\n\n  return res.json();\n}\n```\n\n- **Step 2 - Import the loader into your router**\n\nIn `App.jsx`:\n\n```javascript\nimport Menu, { loader as menuLoader } from \"./features/menu/Menu\";\n```\n\n- **Step 3 - Attach the loader to that route**\n\n```javascript\n{\n  path: \"/menu\",\n  element: <Menu />,\n  loader: menuLoader,\n}\n```\n\nNow React Router knows:\n\"When the user navigates to `/menu`, run `menuLoader()` to get the data needed by `Menu`.\"\n\n- **Step 4 - Get the loader data inside the component**\n\nUse `useLoaderData()`:\n\n```\nimport { useLoaderData } from \"react-router-dom\";\n\nfunction Menu() {\n  const menu = useLoaderData();\n\n  // render menu\n}\n```\n\n`useLoaderData()` gives you whatever the loader returns\n\n### Complete flow\n\n```\nUser navigates to /menu\n        ↓\nReact Router matches /menu\n        ↓\nRuns menuLoader()\n        ↓\nFetches menu data\n        ↓\nLoader returns data\n        ↓\n<Menu /> renders\n        ↓\nuseLoaderData() gives Menu the data\n```\n\nuseNavigation\n\n- `useNavigation` tells your UI whether a navigation or form submission is currently in progress.\n- It has `\"idle\"`, `\"loading\"`, and `\"submitting\"` states.\n\n## Basic example\n\n```\nimport { useNavigation } from \"react-router-dom\";\n\nfunction AppLayout() {\n  const navigation = useNavigation();\n\n  return (\n    <div>\n      {navigation.state === \"loading\" && <p>Loading...</p>}\n\n      <Outlet />\n    </div>\n  );\n}\n```\n\n`errorElement` + `useRouteError`\n\n- `errorElement`: If something goes wrong for this route, render this component instead of the normal route element.\n- `useRouteError()`: Hook used inside the error component to access the thrown error.\n\n```\n{\n  path: \"/menu\",\n  element: <Menu />,\n  loader: menuLoader,\n  errorElement: <Error />,\n}\n```\n\n```\nfunction Error() {\n  const error = useRouteError();\n\n  return <p>{error.message}</p>;\n}\n```\n\n### Error bubbling\n\n- If a route doesn't have its own `errorElement`, the error bubbles up to the nearest parent route that has one.\n\n## Loader `params`\n\nA route with a dynamic parameter:\n\n```\n{\n  path: \"/order/:orderId\",\n  element: <Order />,\n  loader: loader,\n}\n```\n\nWhen the URL is:\n\n```\n/order/ABCDEF\n```\n\nReact Router automatically gives the loader:\n\n```javascript\nparams = {\n  orderId: \"ABCDEF\",\n};\n```\n\nSo:\n\n```\nexport async function loader({ params }) {\n  const order = await getOrder(params.orderId);\n  return order;\n}\n```\n\n### Flow\n\n```\n/order/ABCDEF\n      ↓\n:orderId → \"ABCDEF\"\n      ↓\nparams.orderId\n      ↓\ngetOrder(\"ABCDEF\")\n      ↓\norder data\n```\n\n`<Form>`\n\nA React Router form that **sends the user's form data to a route's** `action`.\n\n`action`\n\nA function that **runs when that form is submitted**, usually to create, update, or delete data.\nSo the relationship is simply:\n\n```\nUser fills out <Form>\n        ↓\nUser clicks Submit\n        ↓\n<Form> sends the data\n        ↓\nReact Router runs action()\n        ↓\naction() handles the data\n```\n\nFor example:\n\n```\n<Form method=\"post\">\n  <input name=\"customer\" />\n  <button>Submit</button>\n</Form>\n```\n\nWhen the user submits it, React Router calls your action:\n\n```\nexport async function action({ request }) {\n  const formData = await request.formData();\n}\n```\n\n```javascript\nconst formData = await request.formData();\n```\n\nmeans:\n\n\"Give me the data that was submitted by the form.\"\n\nConnecting action to the route\n\n1. Import the action into your router.\n2. Attach it to the route\n\n```javascript\n{\n  path: \"/order/new\",\n  element: <CreateOrder />,\n  action: createOrderAction,\n}\n```\n\n**Complete Flow**\n\n```javascript\nUser opens /order/new\n        ↓\n<CreateOrder /> renders\n        ↓\nUser enters details\n        ↓\nUser clicks Submit\n        ↓\n<Form method=\"post\"> submits\n        ↓\nReact Router calls createOrderAction({ request })\n        ↓\nawait request.formData()\n        ↓\nGets the submitted form data\n        ↓\nSend data to API / create order\n```\n\nSo your mental model should be:\n\nPage loads → user fills form → Form submits → action runs → action gets the form data.\nHidden input in a React Router `<Form>`\n\n- A **hidden input** is a form field that the user **cannot see or edit**, but its value is still submitted with the form.\n\n```powershell\n<input type=\"hidden\" name=\"orderId\" value=\"ABCDEF\" />\n```\n\n`redirect()` = tell React Router to navigate to a different URL\n\n```javascript\nreturn redirect(/order/${newOrder.id});\n```\n\nWhen using `redirect()` inside a React Router `action`, you normally use it with `return`\n\n## Form Error Handling with `action`\n\nWhen a form is submitted, the `action()` function can validate the submitted data before performing the actual operation.\n\n### Steps\n\n**1. Create an empty error object**\n\n```javascript\nconst errors = {};\n```\n\nThis object will store any validation errors that are found.\n\n**2. Check for invalid data and add errors**\n\nFor each field, check whether the submitted data is valid.\n\n```javascript\nif (/* data is invalid */) {\n  errors.fieldName = \"Error message\";\n}\n```\n\nYou can add multiple errors:\n\n```javascript\nerrors = {\n  phone: \"Invalid phone number\",\n  address: \"Address is required\",\n};\n```\n\n**3. Check whether any errors exist and return them**\n\n```javascript\nif (Object.keys(errors).length > 0) {\n  return errors;\n}\n```\n\n`Object.keys(errors).length > 0` means **at least one error exists**.\n\nReturning the object sends the validation errors back to the component.\n\n**4. Display the errors with** `useActionData()`\n\nInside the component:\n\n```javascript\nconst errors = useActionData();\n```\n\n`useActionData()` receives whatever the `action()` returned.\n\nThe component can then display the appropriate error messages next to the fields.\n\n### Overall flow\n\n`Object.fromEntries()` = turn entries like `[\"name\", \"John\"]` into object properties like `{ name: \"John\" }`.\n\n`useParams()` → reads **route parameters** from the URL path.\n\n`useSearchParams()` → reads **and updates query/search parameters** in the URL.\n\n**---------------------------SECTION 23: TAILWIND CSS--------------------**\n\n## Responsive Design — Tailwind Notes\n\n**Responsive design** means making a website adapt to different screen sizes such as mobile, tablet, and desktop.\n\n### Tailwind's mobile-first approach\n\nTailwind starts with styles for **small screens by default**. Then you add breakpoint prefixes to change styles on larger screens.\n\n```javascript\n<div class=\"text-sm md:text-base\">\n```\n\nMeans:\n\n```javascript\ngreater than 768px  → text-sm \nless than 768px  → text-base\n```\n\n### Common breakpoints\n\n```\nsm  → 640px\nmd  → 768px\nlg  → 1024px\nxl  → 1280px\n2xl → 1536px\n```\n\nExample:\n\n```javascript\n<div class=\"px-4 sm:px-6 lg:px-8\">\n```\n\n```\nMobile       → px-4\n≥ 640px      → px-6\n≥ 1024px     → px-8\n```\n\n**Flexbox** is a CSS layout system used to arrange elements in a **row or column** and control their spacing, alignment, and size.\n\n### Enable Flexbox\n\n```javascript\n<div class=\"flex\">\n```\n\n**CSS Grid** is a layout system used to arrange elements in rows and columns. It is especially useful for layouts such as product cards, image galleries, and dashboards.\n\n### Enable Grid\n\n```javascript\n<div class=\"grid\">\n```\n\n## Learn the naming patterns\n\nMost Tailwind classes follow recognizable patterns.\n\n| What you want | Pattern | Examples |\n| --- | --- | --- |\n| Margin | `m` + direction + value | `m-4`, `mt-4`, `mx-4`, `my-4` |\n| Padding | `p` + direction + value | `p-4`, `pt-4`, `px-4`, `py-4` |\n| Text size | `text-*` | `text-sm`, `text-base`, `text-xl` |\n| Background | `bg-*` | `bg-red-500`, `bg-stone-800` |\n| Flexbox | `flex-*`, `justify-*`, `items-*` | `flex-col`, `justify-between`, `items-center` |\n| Grid | `grid-*`, `col-span-*` | `grid-cols-3`, `col-span-2` |\n| Responsive design | `breakpoint:class` | `sm:px-6`, `md:text-base`, `lg:grid-cols-3` |\n\nLook at the patterns:\n\n- `m` = margin\n- `p` = padding\n- `x` = horizontal direction\n- `y` = vertical direction\n- `t` = top\n- `b` = bottom\n- `bg` = background\n- `text` = text-related styling\n\nWhen you understand these building blocks, you can work out many classes without memorizing them individually.\n\n## \n\n## Reusing Styles with `@layer`, `@apply`, and `@variant`\n\n### 1. `@layer components`\n\nUse `@layer components` to define reusable component styles, such as inputs, buttons, and cards. These styles can still be overridden by Tailwind utility classes.\n\n```\n@layer components {\n  .input {\n    /* Reusable input styles go here */\n  }\n}\n```\n\nNow you can use that class in React:\n\n```css\n<input className=\"input\" />\n```\n\n### 2. `@apply`\n\n`@apply` lets you combine multiple Tailwind utility classes inside one CSS class instead of repeating them in your JSX.\n\n```css\n@layer components {\n  .input {\n    @apply w-full rounded-full border border-stone-200 px-4 py-2 text-sm;\n  }\n}\n```\n\nInstead of writing all those utilities repeatedly:\n\n```\n<input className=\"w-full rounded-full border border-stone-200 px-4 py-2 text-sm\" />\n<input className=\"w-full rounded-full border border-stone-200 px-4 py-2 text-sm\" />\n```\n\nYou can simply write:\n\n```javascript\n<input className=\"input\" />\n<input className=\"input\" />\n```\n\nRemember: `@apply` combines existing utilities into a reusable CSS rule.\n\n### 3. `@variant` in Tailwind v4\n\nUse `@variant` to apply conditional styles, such as focus, hover, or responsive styles, inside a custom CSS rule.\n\n```css\n@import \"tailwindcss\";\n\n@layer components {\n  .input {\n    @apply w-full rounded-full border border-stone-200 px-4 py-2;\n\n    @variant focus {\n      @apply outline-none ring ring-yellow-400;\n    }\n\n    @variant md {\n      @apply px-6 py-3;\n    }\n  }\n}\n```\n\nHere:\n\n- `@variant focus` applies the styles when the input receives focus.\n- `@variant md` applies the styles at the medium breakpoint and above.\n\n**-----------------SECTION 24: Redux and Advanced React Router------------**\n\n### Keep Input State Local When Appropriate\n\nIt's often better to store a username in local component state while the user is typing, rather than updating the Redux store on every keystroke.\n\n- Local state (`useState`) temporarily stores the input value while the user types.\n- Redux state stores the username globally when the user submits or confirms it, using `dispatch(updateName(userName))`.\n\n`defaultValue` — uncontrolled input\n\n```javascript\n<input defaultValue=\"Jonas\" />\n```\n\n- Sets the initial value.\n- The DOM manages subsequent changes.\n- React doesn't track each keystroke through a state variable\n\n## Currying in JavaScript\n\nCurrying is a technique where a function takes arguments one at a time by returning another function, instead of accepting all arguments at once.\n\n### Example\n\nNormal function:\n\n```javascript\nfunction add(a, b) {\n  return a + b;\n}\n\nadd(2, 3); // 5\n```\n\nCurried function:\n\n```\nfunction add(a) {\n  return function (b) {\n    return a + b;\n  };\n}\n\nadd(2)(3); // 5\n```\n\n### How it works\n\n```javascript\nadd(2)(3);\n```\n\n1. `add(2)` receives `2` and returns another function.\n2. `(3)` calls that returned function with `3`.\n3. The result is `2 + 3`, which is `5`.\n\nWith arrow functions, the same code becomes:\n\n```javascript\nconst add = (a) => (b) => a + b;\n\nadd(2)(3); // 5\n```\n\n### Why use currying?\n\nCurrying lets you configure a function with one argument, then use the returned function later with another argument.\n\nFor example, in your Redux project:\n\n```\nconst getCartQuantityById = (id) => (state) =>\n  state.cart.cart.find((item) => item.pizzaId === id)?.quantity ?? 0;\n```\n\nRegular `function` syntax instead of arrow function.\n\n```\nfunction getCartQuantityById(id) {\n  return function (state) {\n    const item = state.cart.cart.find(function (item) {\n      return item.pizzaId === id;\n    });\n\n    return item?.quantity ?? 0;\n  };\n}\n```\n\nYou provide the pizza ID first:\n\n```javascript\ngetCartQuantityById(12);\n```\n\nThis returns a selector function that `useSelector` can call with the Redux state.\n\n## Redux Toolkit: `caseReducers` — Short Notes\n\n`caseReducers` is an object on a `createSlice` result that gives you access to the actual reducer functions defined in that slice.\n\n### Example\n\n```\nconst cartSlice = createSlice({\n  name: 'cart',\n  initialState: { cart: [] },\n  reducers: {\n    deleteItem(state, action) {\n      state.cart = state.cart.filter(\n        (item) => item.pizzaId !== action.payload\n      );\n    },\n  },\n});\n```\n\nYou can access that reducer function with:\n\n```\ncartSlice.caseReducers.deleteItem\n```\n\n### Calling a case reducer directly\n\n```\ncartSlice.caseReducers.deleteItem(state, action);\n```\n\nThis directly calls the `deleteItem` reducer, passing it `state` and `action`. It does not dispatch a Redux action.\n\n### Why use `store.dispatch` inside the React Router action?\n\nA React Router `action` is not a React component, so you cannot call the `useDispatch()` hook there.\n\nInstead, you import the store instance and dispatch directly:\n\n```\nimport store from '../../store';\nimport { clearCart } from '../cart/cartSlice';\n\n// After successfully creating the order:\nstore.dispatch(clearCart());\n```\n\ncreateAsyncThunk\n\n- `createAsyncThunk`is a Redux Toolkit function that helps you handle asynchronous operations, such as fetching data from an API.\n- A normal Redux reducer handles synchronous state changes, But an API request is asynchronous.\n- You cannot put the API request directly inside a normal reducer. Reducers should calculate state updates, not perform asynchronous side effects.\n\n## How to use `createAsyncThunk`\n\nLet's build a small example that fetches a user.\n\n### Step 1: Create the thunk\n\n```\n// usersSlice.js\nimport { createAsyncThunk, createSlice } from '@reduxjs/toolkit';\n\nexport const fetchUserById = createAsyncThunk(\n  'users/fetchUserById',\n\n  async (userId) => {\n    const response = await fetch(`/api/users/${userId}`);\n\n    if (!response.ok) {\n      throw new Error('Failed to fetch user');\n    }\n\n    const user = await response.json();\n\n    return user;\n  },\n);\n```\n\nThere are two important arguments:\n\n```javascript\ncreateAsyncThunk('users/fetchUserById', async (userId) => {\n  // Perform asynchronous work\n});\n```\n\n- First argument: `'users/fetchUserById'` is the action name.\n- Second argument: the async function performs the request and returns the result.\n\nThe returned `user` becomes the payload of the fulfilled action.\n\n## What does `createAsyncThunk` do automatically?\n\nIt generates three lifecycle actions for the request: `pending`, `fulfilled`, and `rejected`\n\n1. `pending`\n\nThe request has started. You can set `loading: true`.\n\n2. `fulfilled`\n\nThe request succeeded. You can save the returned data in Redux.\n\n3. `rejected`\n\nThe request failed. You can store an error message.\n\n## Handle the actions in your slice\n\nUse `extraReducers` to tell your slice how to respond to those generated actions.\n\n```\nconst initialState = {\n  user: null,\n  loading: false,\n  error: null,\n};\n\nconst usersSlice = createSlice({\n  name: 'users',\n  initialState,\n  reducers: {},\n\n  extraReducers: (builder) => {\n    builder\n      .addCase(fetchUserById.pending, (state) => {\n        state.loading = true;\n        state.error = null;\n      })\n      .addCase(fetchUserById.fulfilled, (state, action) => {\n        state.loading = false;\n        state.user = action.payload;\n      })\n      .addCase(fetchUserById.rejected, (state, action) => {\n        state.loading = false;\n        state.error = action.error.message;\n      });\n  },\n});\n\nexport default usersSlice.reducer;\n```\n\nDispatch the thunk from a component\n\n```javascript\nfunction handleFetchUser() {\n    dispatch(fetchUserById(123));\n  }\n```\n\n## Remember the difference\n\n| Concept | Responsibility |\n| --- | --- |\n| `createAsyncThunk` | Runs async logic and generates lifecycle actions |\n| `dispatch(fetchUserById(123))` | Starts the thunk. Dispatches the action using this string - '`users/fetchUserById`' |\n| `extraReducers` | Updates Redux state in response to lifecycle actions |\n| `action.payload` | Contains the returned data on success |\n\n`.join(', ')` takes all the elements in an array and combines them into one string, putting `,`  between each element.\n\n### Example\n\n```\nconst ingredients = ['Tomato', 'Cheese', 'Basil'];\n\ningredients.join(', ');\n```\n\nResult:\n\n```javascript\n\"Tomato, Cheese, Basil\"\n```\n\n### `useFetcher()` — React Router\n\n- Purpose: Load or submit data without navigating to another page.\n- `fetcher.load('/menu')` calls the loader for the `/menu` route and stores its returned data in [fetcher.data](https://fetcher.data).\n- [fetcher.data](https://fetcher.data) lets you access the fetched data while staying on the current page.\n- `fetcher.state` tells you the current status: `\"idle\"`, `\"loading\"`, or `\"submitting\"`.\n\nExample: Fetch menu data while on the Order page.\n\n```\nconst fetcher = useFetcher();\n\nuseEffect(() => {\n  fetcher.load('/menu');\n}, []);\n\nconst menu = fetcher.data;\n```\n\nRemember the difference:\n\n- `useNavigation()` tracks navigation and submissions across the router.\n- `useFetcher()` handles independent data loading or submission without navigating.\n\nMental model: `fetcher.load()` requests data → the route's loader runs → the returned data becomes available in [fetcher.data](https://fetcher.data).\n\n### `fetcher.Form` — React Router\n\n- Purpose: Submit form data to a route's `action` without navigating away from the current page.\n- Works similarly to React Router's `<Form>`, but it does not cause navigation.\n\nExample: Make an order a priority order\n\n1. In `Order.jsx` — create the form\n\n```\nimport { useFetcher } from 'react-router-dom';\n\nfunction Order() {\n  const fetcher = useFetcher();\n\n  return (\n    <fetcher.Form method=\"PATCH\">\n      <button>Make priority</button>\n    </fetcher.Form>\n  );\n}\n```\n\n2. In `Order.jsx` — define the action function\n\n```\nexport async function action({ params }) {\n  // Update the order in the backend\n  await updateOrder(params.orderid, { priority: true });\n\n  return null;\n}\n```\n\nHere, `updateOrder()` represents your API function that updates the order.\n\n### How it works\n\n1. The user clicks Make priority.\n2. `fetcher.Form` submits a `PATCH` request to the current route's `action`.\n3. The `action` function receives `params`, including the order ID from `/order/:orderid`.\n4. `updateOrder()` updates the order's priority in the backend.\n5. The user stays on the same page because `fetcher.Form` does not navigate.\n\nRemember: `<fetcher.Form>` handles the form submission, while the `action` function handles what happens after submission.\n\n### Handling Multiple Actions on the Same Route (React Router)\n\nWhen a page needs to perform multiple actions, such as **updating an address** and **changing order priority**, we can use one route `action` function and distinguish operations using an `intent` field.\n\n**1. Add a hidden input to each form:**\n\n```javascript\n<input type=\"hidden\" name=\"intent\" value=\"address\" />\n```\n\nFor the priority form:\n\n```javascript\n<input type=\"hidden\" name=\"intent\" value=\"priority\" />\n```\n\n**2. Read the intent inside the action:**\n\n```\nexport async function orderAction({ request, params }) {\n  const formData = await request.formData();\n  const intent = formData.get('intent');\n\n  if (intent === 'address') {\n    const address = formData.get('address');\n    await updateOrder(params.orderid, { address });\n    return { intent: 'address', address };\n  }\n\n  if (intent === 'priority') {\n    await updateOrder(params.orderid, { priority: true });\n    return { intent: 'priority' };\n  }\n\n  return null;\n}\n```\n\n**How it works:**\n\n- Each form sends a different `intent` value.\n- `formData.get('intent')` identifies which operation the user requested.\n- The action executes the matching logic.\n- The returned data can be accessed through [fetcher.data](https://fetcher.data) when using `useFetcher()`.\n\n**Remember:** A route has one `action` property, but that action can handle multiple operations using `intent` and conditional logic. This keeps related actions organized in one place.\n\n## JavaScript `.sort()`\n\n- `.sort()` is used to sort array elements.\n- It modifies the original array.\n- The comparison function receives two elements, `a` and `b`, and decides their order.\n\n### Sorting numbers\n\n```\nconst numbers = [40, 10, 30, 20];\n\n// Ascending: smallest → largest\nnumbers.sort((a, b) => a - b);\n// [10, 20, 30, 40]\n\n// Descending: largest → smallest\nnumbers.sort((a, b) => b - a);\n// [40, 30, 20, 10]\n```\n\nRule to remember:\n\n- `a - b` → Ascending\n- `b - a` → Descending\n\n### 2. How the comparison works\n\nJavaScript compares two elements, `a` and `b`:\n\n- Negative result → `a` comes first.\n- Positive result → `b` comes first.\n- Zero → their relative order is unchanged by that comparison.\n\n### Important things to remember\n\n- Use `[...array].sort(...)` when you want to sort a copy without modifying the original array.\n\n-------------------------------------------------------------------------------------------------------------------------------------SECTION 25: Styled Components---------------------------------",
+    "source": "Jonas Udemy React Notes",
+    "isImported": true,
+    "toc": [
+      {
+        "level": 2,
+        "title": "1. You click the link"
+      },
+      {
+        "level": 3,
+        "title": "Important:"
+      },
+      {
+        "level": 2,
+        "title": "2. URL changes"
+      },
+      {
+        "level": 2,
+        "title": "3. React Router starts matching routes"
+      },
+      {
+        "level": 3,
+        "title": "Matching happens in hierarchy:"
+      },
+      {
+        "level": 3,
+        "title": "Step 3.1 → Match parent"
+      },
+      {
+        "level": 2,
+        "title": "4. Inside `AppLayout`"
+      },
+      {
+        "level": 2,
+        "title": "5. Inside `Sidebar`"
+      },
+      {
+        "level": 2,
+        "title": "6. Match child route"
+      },
+      {
+        "level": 2,
+        "title": "7. React injects content into `<Outlet />`"
+      },
+      {
+        "level": 2,
+        "title": "✅ Final Render Tree"
+      },
+      {
+        "level": 3,
+        "title": "Simple example"
+      },
+      {
+        "level": 2,
+        "title": "Updating Search Params Without Losing Existing Values"
+      },
+      {
+        "level": 3,
+        "title": "To modify only one parameter"
+      },
+      {
+        "level": 3,
+        "title": "Basic setup"
+      },
+      {
+        "level": 3,
+        "title": "With params"
+      },
+      {
+        "level": 3,
+        "title": "With query strings"
+      },
+      {
+        "level": 3,
+        "title": "Going back"
+      },
+      {
+        "level": 3,
+        "title": "`Link` vs `useNavigate` — quick rule"
+      },
+      {
+        "level": 3,
+        "title": "Combining Two CSS Classes on One Element"
+      },
+      {
+        "level": 2,
+        "title": "With Context API"
+      },
+      {
+        "level": 3,
+        "title": "How Context Works (3 Steps)"
+      },
+      {
+        "level": 3,
+        "title": "Recipe: Context + Provider + Custom Hook Pattern"
+      },
+      {
+        "level": 2,
+        "title": "HTTP POST Request"
+      },
+      {
+        "level": 3,
+        "title": "Example (fetch):"
+      },
+      {
+        "level": 3,
+        "title": "Key points:"
+      },
+      {
+        "level": 3,
+        "title": "Example (Axios):"
+      },
+      {
+        "level": 3,
+        "title": "Important:"
+      },
+      {
+        "level": 3,
+        "title": "1. Dispatch Pattern (Component-driven)"
+      },
+      {
+        "level": 3,
+        "title": "`id` from URL → string :"
+      },
+      {
+        "level": 3,
+        "title": "When you use React Router:"
+      },
+      {
+        "level": 3,
+        "title": "Setup: think of browser history as a stack of pages you've visited"
+      },
+      {
+        "level": 3,
+        "title": "Without `replace: true`"
+      },
+      {
+        "level": 3,
+        "title": "With `replace: true`"
+      },
+      {
+        "level": 3,
+        "title": "**Protected Routes**"
+      },
+      {
+        "level": 3,
+        "title": "What happens when button is clicked?"
+      },
+      {
+        "level": 3,
+        "title": "It is wasted because:"
+      },
+      {
+        "level": 3,
+        "title": "`memo` Syntax"
+      },
+      {
+        "level": 3,
+        "title": "`useEffect` with `[]` — Stale Closure"
+      },
+      {
+        "level": 3,
+        "title": "Important distinction"
+      },
+      {
+        "level": 2,
+        "title": "What does `createStore` do?"
+      },
+      {
+        "level": 2,
+        "title": "Dispatch an action"
+      },
+      {
+        "level": 4,
+        "title": "`react-redux`, there is a small setup:"
+      },
+      {
+        "level": 4,
+        "title": "`Provider`"
+      },
+      {
+        "level": 4,
+        "title": "`useSelector`"
+      },
+      {
+        "level": 3,
+        "title": "Complete flow"
+      },
+      {
+        "level": 2,
+        "title": "Basic example"
+      },
+      {
+        "level": 3,
+        "title": "Error bubbling"
+      },
+      {
+        "level": 2,
+        "title": "Loader `params`"
+      },
+      {
+        "level": 3,
+        "title": "Flow"
+      },
+      {
+        "level": 2,
+        "title": "Form Error Handling with `action`"
+      },
+      {
+        "level": 3,
+        "title": "Steps"
+      },
+      {
+        "level": 3,
+        "title": "Overall flow"
+      },
+      {
+        "level": 2,
+        "title": "Responsive Design — Tailwind Notes"
+      },
+      {
+        "level": 3,
+        "title": "Tailwind's mobile-first approach"
+      },
+      {
+        "level": 3,
+        "title": "Common breakpoints"
+      },
+      {
+        "level": 3,
+        "title": "Enable Flexbox"
+      },
+      {
+        "level": 3,
+        "title": "Enable Grid"
+      },
+      {
+        "level": 2,
+        "title": "Learn the naming patterns"
+      },
+      {
+        "level": 2,
+        "title": "## Reusing Styles with `@layer`, `@apply`, and `@variant`"
+      },
+      {
+        "level": 3,
+        "title": "1. `@layer components`"
+      },
+      {
+        "level": 3,
+        "title": "2. `@apply`"
+      },
+      {
+        "level": 3,
+        "title": "3. `@variant` in Tailwind v4"
+      },
+      {
+        "level": 3,
+        "title": "Keep Input State Local When Appropriate"
+      },
+      {
+        "level": 2,
+        "title": "Currying in JavaScript"
+      },
+      {
+        "level": 3,
+        "title": "Example"
+      },
+      {
+        "level": 3,
+        "title": "How it works"
+      },
+      {
+        "level": 3,
+        "title": "Why use currying?"
+      },
+      {
+        "level": 2,
+        "title": "Redux Toolkit: `caseReducers` — Short Notes"
+      },
+      {
+        "level": 3,
+        "title": "Example"
+      },
+      {
+        "level": 3,
+        "title": "Calling a case reducer directly"
+      },
+      {
+        "level": 3,
+        "title": "Why use `store.dispatch` inside the React Router action?"
+      },
+      {
+        "level": 2,
+        "title": "How to use `createAsyncThunk`"
+      },
+      {
+        "level": 3,
+        "title": "Step 1: Create the thunk"
+      },
+      {
+        "level": 2,
+        "title": "What does `createAsyncThunk` do automatically?"
+      },
+      {
+        "level": 2,
+        "title": "Handle the actions in your slice"
+      },
+      {
+        "level": 2,
+        "title": "Remember the difference"
+      },
+      {
+        "level": 3,
+        "title": "Example"
+      },
+      {
+        "level": 3,
+        "title": "`useFetcher()` — React Router"
+      },
+      {
+        "level": 3,
+        "title": "`fetcher.Form` — React Router"
+      },
+      {
+        "level": 3,
+        "title": "How it works"
+      },
+      {
+        "level": 3,
+        "title": "Handling Multiple Actions on the Same Route (React Router)"
+      },
+      {
+        "level": 2,
+        "title": "JavaScript `.sort()`"
+      },
+      {
+        "level": 3,
+        "title": "Sorting numbers"
+      },
+      {
+        "level": 3,
+        "title": "2. How the comparison works"
+      },
+      {
+        "level": 3,
+        "title": "Important things to remember"
+      }
+    ],
+    "excerpt": "1. You click the link javascript <NavLink to=\"cities\" Cities</NavLink Important: \"cities\" is relative path Since you are inside /app , React Router interprets it as: javascript /app/cities 2. URL changes Browser URL beco"
+  },
+  {
+    "id": "imported-006",
+    "title": "Styled Components",
+    "category": "Styling",
+    "content": "**What are styled components?**\n\nStyled Components is a React library that lets you write CSS directly in JavaScript using template literals. It allows you to create reusable, styled React components without maintaining separate CSS classes manually.\n\n### 1. Installation\n\n```javascript\nnpm install styled-components\n```\n\n### 2. Basic Example\n\n```\nimport styled from \"styled-components\";\n\n// Create a styled button component.\nconst Button = styled.button`\n  background-color: #4f46e5;\n  color: white;\n  padding: 10px 16px;\n  border: none;\n  border-radius: 5px;\n`;\n\nfunction App() {\n  return <Button>Click me</Button>;\n}\n\nexport default App;\n```\n\n**How it works:** `styled.button` creates a React component with the specified CSS styles. You use it like a regular React component: `<Button />`.",
+    "source": "Jonas Udemy React Notes",
+    "isImported": true,
+    "toc": [
+      {
+        "level": 3,
+        "title": "1. Installation"
+      },
+      {
+        "level": 3,
+        "title": "2. Basic Example"
+      }
+    ],
+    "excerpt": "What are styled components? Styled Components is a React library that lets you write CSS directly in JavaScript using template literals. It allows you to create reusable, styled React components without maintaining separ"
+  },
+  {
+    "id": "imported-007",
+    "title": "Styled Components — GlobalStyle & CSS Variables",
+    "category": "Styling",
+    "content": "### 1. GlobalStyle\n\nUse `createGlobalStyle` from `styled-components` to define CSS that applies globally, such as body styles, fonts, and default margins.\n\n```\nimport { createGlobalStyle } from \"styled-components\";\n\nconst GlobalStyle = createGlobalStyle`\n  * {\n    margin: 0;\n    padding: 0;\n    box-sizing: border-box;\n  }\n\n  body {\n    font-family: sans-serif;\n    background-color: #f5f5f5;\n  }\n`;\n\nexport default GlobalStyle;\n```\n\nRender it near the root of your application:\n\n```\nfunction App() {\n  return (\n    <>\n      <GlobalStyle />\n      <h1>Hello World</h1>\n    </>\n  );\n}\n```\n\n**Key idea:** `GlobalStyle` applies styles globally, whereas a component created with `styled.button` or `styled.div` styles a particular component.\n\n### 2. CSS Variables (`var()`)\n\nCSS variables let you define reusable values, such as colors, spacing, and font sizes.\n\nDefine variables inside `:root` in your global styles:\n\n```\nconst GlobalStyle = createGlobalStyle`\n  :root {\n    --color-primary: #4f46e5;\n    --color-text: #333;\n    --border-radius: 8px;\n  }\n`;\n```\n\nUse them in styled components with `var()`:\n\n```\nimport styled from \"styled-components\";\n\nconst Button = styled.button`\n  background-color: var(--color-primary);\n  color: white;\n  border-radius: var(--border-radius);\n`;\n\nconst Heading = styled.h1`\n  color: var(--color-text);\n`;\n```\n\n**How it works:**\n\n- `--color-primary` defines a CSS variable.\n- `var(--color-primary)` retrieves its value.\n- Changing the variable in one place updates every style that uses it.\n\n### 3. Why use both?\n\n- **GlobalStyle:** Sets app-wide CSS rules.\n- **CSS variables:** Store reusable design values.\n- **Styled components:** Define styles for individual reusable React components.\n\n**Remember:** `GlobalStyle` defines the rules globally; CSS variables help you reuse values consistently throughout your application.",
+    "source": "Jonas Udemy React Notes",
+    "isImported": true,
+    "toc": [
+      {
+        "level": 3,
+        "title": "1. GlobalStyle"
+      },
+      {
+        "level": 3,
+        "title": "2. CSS Variables (`var()`)"
+      },
+      {
+        "level": 3,
+        "title": "3. Why use both?"
+      }
+    ],
+    "excerpt": "1. GlobalStyle Use createGlobalStyle from styled components to define CSS that applies globally, such as body styles, fonts, and default margins. import { createGlobalStyle } from \"styled components\"; const GlobalStyle ="
+  },
+  {
+    "id": "imported-008",
+    "title": "Styled Components: Props vs. as",
+    "category": "Styling",
+    "content": "### 1. Props control styling\n\nProps allow us to change a component's CSS dynamically.\n\n```\nconst Button = styled.button`\n  background-color: ${(props) =>\n    props.primary ? \"blue\" : \"gray\"};\n`;\n```\n\n```javascript\n<Button primary>Save</Button>\n<Button>Cancel</Button>\n```\n\n- `primary` is a prop used by the CSS.\n- If `primary` is true, the button is blue; otherwise, it is gray.\n\n### 2. The `as` prop changes the HTML element\n\n```javascript\n<Button as=\"a\" href=\"/home\">Home</Button>\n```\n\n- `as=\"a\"` renders an `<a>` element instead of a `<button>`.\n- `as` determines **which HTML element** to render, not its styling.\n\n### Remember\n\n- `primary` → controls styling.\n- `as=\"a\"` → changes the HTML element.\n\n## 1. When do you use `as`?\n\nUse `as` in Styled Components when you want to change which HTML element a styled component renders.\n\n```javascript\nconst Button = styled.button`\n  background-color: blue;\n`;\n```\n\nBy default, `<Button>` renders a `<button>`.\n\n```javascript\n<Button as=\"a\" href=\"/home\">\n  Home\n</Button>\n```\n\nNow it renders an `<a>` element instead of a `<button>`. The styling remains blue.\n\n## 2. When do you use `type`?\n\nUse `type` when you want to specify the type or behavior of an HTML element.\n\nFor example, with buttons:\n\n```\n<Button type=\"submit\">Submit</Button>\n<Button type=\"button\">Click me</Button>\n```",
+    "source": "Jonas Udemy React Notes",
+    "isImported": true,
+    "toc": [
+      {
+        "level": 3,
+        "title": "1. Props control styling"
+      },
+      {
+        "level": 3,
+        "title": "2. The `as` prop changes the HTML element"
+      },
+      {
+        "level": 3,
+        "title": "Remember"
+      },
+      {
+        "level": 2,
+        "title": "1. When do you use `as`?"
+      },
+      {
+        "level": 2,
+        "title": "2. When do you use `type`?"
+      }
+    ],
+    "excerpt": "1. Props control styling Props allow us to change a component's CSS dynamically. const Button = styled.button background color: ${ props = props.primary ? \"blue\" : \"gray\"}; ; javascript <Button primary Save</Button <Butt"
+  },
+  {
+    "id": "imported-009",
+    "title": "Default Props in React & Styled Components",
+    "category": "Styling",
+    "content": "### 1. Default props in React\n\nDefault values are used when a prop is missing or `undefined`.\n\nFor function components, use **default values in parameter destructuring**:\n\n```\nfunction Button({ text = \"Click me\" }) {\n  return <button>{text}</button>;\n}\n```\n\n```\n<Button />                 // Displays \"Click me\"\n<Button text=\"Save\" />     // Displays \"Save\"\n```\n\n**Remember:** The default applies when the prop is missing or `undefined`, but not when it is `null`.\n\n### 2. Using `.attrs()` in Styled Components\n\nUse `.attrs()` to provide default props to a styled component.\n\n```\nconst Button = styled.button.attrs((props) => ({\n  variation: props.variation ?? \"primary\",\n  size: props.size ?? \"medium\",\n}))`\n  ${(props) => sizes[props.size]}\n  ${(props) => variations[props.variation]}\n`;\n```\n\n**How it works:**\n\n- `props.variation ?? \"primary\"` uses `\"primary\"` if `variation` is `null` or `undefined`.\n- `props.size ?? \"medium\"` uses `\"medium\"` if `size` is `null` or `undefined`.\n- `.attrs()` supplies these default values to the styled component.\n- The CSS interpolations use the resulting props to select the appropriate styles.\n\nUsage:\n\n```javascript\n<Button>Save</Button>\n```\n\nUses `variation=\"primary\"` and `size=\"medium\"`.\n\n```javascript\n<Button variation=\"secondary\" size=\"small\">\n  Cancel\n</Button>\n```\n\nUses the explicitly provided values instead of the defaults.\n\n**Remember:**\n\n- React function components → use defaults in parameter destructuring.\n- Styled Components → use `.attrs()` to provide default props.\n- `??` provides a fallback only when the value is `null` or `undefined`.",
+    "source": "Jonas Udemy React Notes",
+    "isImported": true,
+    "toc": [
+      {
+        "level": 3,
+        "title": "1. Default props in React"
+      },
+      {
+        "level": 3,
+        "title": "2. Using `.attrs()` in Styled Components"
+      }
+    ],
+    "excerpt": "1. Default props in React Default values are used when a prop is missing or undefined . For function components, use default values in parameter destructuring : function Button { text = \"Click me\" } { return <button {tex"
+  },
+  {
+    "id": "imported-010",
+    "title": "React Router: index , Navigate , and replace",
+    "category": "React Router",
+    "content": "### 1. `index`\n\nAn **index route** is the default route rendered at its parent's URL.\n\n`index`means: \"Render this component when the user visits the parent route's URL.\"\n\n```\n<Route path=\"dashboard\" element={<DashboardLayout />}>\n  <Route index element={<Dashboard />} />\n  <Route path=\"settings\" element={<Settings />} />\n</Route>\n```\n\n- `/dashboard` → renders `<Dashboard />` inside the parent's `<Outlet />`.\n- `/dashboard/settings` → renders `<Settings />`.\n- An index route has no `path` of its own.\n\nFor a top-level route list, an index route matches `/`.\n\n### 2. `Navigate`\n\n`<Navigate />` redirects the user to another URL.\n\n```\n<Route\n  index\n  element={<Navigate to=\"dashboard\" replace />}\n/>\n\n<Route path=\"dashboard\" element={<Dashboard />} />\n```\n\nWhen the user visits `/`, the index route renders `<Navigate />`, redirecting them to `/dashboard`.\n\n### 3. `to`\n\nThe `to` prop specifies the destination URL.\n\n```javascript\n<Navigate to=\"dashboard\" />\n```\n\nHere, the user is redirected to the dashboard route. Relative destinations are resolved based on the current route context.\n\n### 4. `replace`\n\nThe `replace` prop replaces the current browser history entry instead of adding a new one.\n\nWith `replace`:\n\n```\n<Navigate to=\"dashboard\" replace />\n```\n\nThe browser history behaves like this:\n\n1. User visits `/`.\n2. React Router redirects to `/dashboard`, replacing `/` in browser history.\n3. User clicks Back → the browser goes to the page visited before `/`, or leaves the site if there was no earlier page in that tab.\n\n```\nBefore redirect:  Previous page → /\nAfter redirect:   Previous page → /dashboard\n```\n\n------------------------------------------------------------------------------------------------------------------------------------SECTION 26: SUPABASE---------------------------------------------",
+    "source": "Jonas Udemy React Notes",
+    "isImported": true,
+    "toc": [
+      {
+        "level": 3,
+        "title": "1. `index`"
+      },
+      {
+        "level": 3,
+        "title": "2. `Navigate`"
+      },
+      {
+        "level": 3,
+        "title": "3. `to`"
+      },
+      {
+        "level": 3,
+        "title": "4. `replace`"
+      }
+    ],
+    "excerpt": "1. index An index route is the default route rendered at its parent's URL. index means: \"Render this component when the user visits the parent route's URL.\" <Route path=\"dashboard\" element={<DashboardLayout / } <Route in"
+  },
+  {
+    "id": "imported-011",
+    "title": "What is Supabase?",
+    "category": "Backend & database",
+    "content": "Service that allows developers to easily create a back-end with a Postgres database\n\nAutomatically creates a database and API so we can easily request and receive data   from the server.\n\n------------------------------------------------------------------------------------------------------------------------------------**SECTION 27: REACT QUERY**---------------------------------------",
+    "source": "Jonas Udemy React Notes",
+    "isImported": true,
+    "toc": [],
+    "excerpt": "Service that allows developers to easily create a back end with a Postgres database Automatically creates a database and API so we can easily request and receive data from the server. SECTION 27: REACT QUERY"
+  },
+  {
+    "id": "imported-012",
+    "title": "React Query (TanStack Query)",
+    "category": "Data & state",
+    "content": "- React Query is a library that helps you fetch, cache, synchronize, and update data coming from a server in a React application.\n- React Query is primarily for server state, not ordinary UI state.\n\n![Attached note diagram](/assets/c359f47ea0053416ecb67cc8a42b8a9d.png)\n\n![Attached note diagram](/assets/10816fe51e88017cec20f89febf6a1e8.png)\n\n- React Query maintains a centralized cache to store fetched server data.\n- Components using the same `queryKey` (e.g., `[\"cabins\"]`) share the same cached data.\n- When Component A fetches cabins, Component B can reuse that cached data instead of making another API request.\n- This reduces unnecessary API calls and improves performance.\n\n**Remember: Same** `queryKey` **= access to the same cached query data.**\n\n### QueryClient Setup & staleTime\n\n**1. Creating the QueryClient**\n\nWithout custom configuration:\n\n```javascript\nconst queryClient = new QueryClient();\n```\n\n- Uses TanStack Query's default settings.\n- Default `staleTime` is `0`, meaning data becomes stale immediately.\n\nWith custom configuration:\n\n```\nconst queryClient = new QueryClient({\n  defaultOptions: {\n    queries: {\n      staleTime: 60 * 1000, // 1 minute\n    },\n  },\n});\n```\n\n- QueryClient: Manages the **cache** and coordinates how your application fetches, stores, updates, and invalidates server data.\n- `defaultOptions` configures default behavior for queries.`defaultOptions` configures default behavior for queries.\n- `staleTime` determines how long cached data is considered fresh.\n\n**2. QueryClientProvider**\n\n```\n<QueryClientProvider client={queryClient}>\n  <App />\n</QueryClientProvider>\n```\n\n- QueryClientProvider: Makes that QueryClient available to all components inside it.\n- Both `new QueryClient()` and `QueryClientProvider` are needed; they serve different purposes.\n\n**3. Understanding staleTime**\n\n| Default (`staleTime: 0`) | Custom (`staleTime: 60 * 1000`) |\n| --- | --- |\n| Data becomes stale immediately. | Data stays fresh for 1 minute. |\n| Revisiting a page can trigger a background API request. | Revisiting within 1 minute reuses cached data without automatically refetching. |\n| More frequent API requests. | Fewer unnecessary API requests. |\n\n**TanStack Query DevTools Setup**\n\n**1. Install the package**\n\n## 2. Import and add DevTools\n\n- In your `main.jsx`, add the import:\n\n```\nimport { ReactQueryDevtools } from \"@tanstack/react-query-devtools\";\n```\n\nThen place the component inside `QueryClientProvider`:\n\n```\nconst queryClient = new QueryClient({\n  defaultOptions: {\n    queries: {\n      staleTime: 60 * 1000,\n    },\n  },\n});\n\ncreateRoot(document.getElementById(\"root\")).render(\n  <StrictMode>\n    <QueryClientProvider client={queryClient}>\n      <App />\n      <ReactQueryDevtools initialIsOpen={false} />\n    </QueryClientProvider>\n  </StrictMode>,\n);\n```\n\n### useQuery()\n\n```\nconst x = useQuery({\n  queryKey: [\"cabins\"],\n  queryFn: getCabins,\n});\n\nconsole.log(x);\n```\n\n- `useQuery()` fetches and manages server data.\n- `queryKey` uniquely identifies the query and its cached data.\n- `queryFn` specifies the function responsible for fetching data. It must return a Promise.\n- `useQuery()` returns an object containing information about the query.\n\n```javascript\n{\n  data: [...],           // Fetched cabin data\n  isPending: false,      // Initial loading state\n  isError: false,        // Whether an error occurred\n  isSuccess: true,       // Whether fetching succeeded\n  isFetching: false,     // Whether a request is running\n  error: null\n}\n```\n\n## useQuery() vs useMutation()\n\n| `useQuery()` | `useMutation()` |\n| --- | --- |\n| Fetches/reads data | Creates, updates, deletes data |\n| Usually GET requests | Usually POST, PATCH, PUT, DELETE |\n| Can fetch automatically when mounted | Executes when you call `mutate()` or `mutateAsync()` |\n\nuseMutation()\n\n- `useMutation()` is a hook used to create, update, or delete data on the server.\n\nExample:\nStep 1: Create the API function\nStep 2: Use useMutation()\n\n```\nimport { useMutation } from \"@tanstack/react-query\";\nimport { deleteCabin } from \"../services/apiCabins\";\n\nconst queryClient = useQueryClient();\n\nfunction CabinRow({ cabinId }) {\n const { mutate, isPending } = useMutation({\n  mutationFn: deleteCabin,\n\n  onSuccess: () => {\n    queryClient.invalidateQueries({\n      queryKey: [\"cabins\"],\n    });\n  },\nonError: (error) => {\n    console.log(error.message);\n  },\n});\n\n  return (\n    <button\n      onClick={() => mutate(cabinId)}\n      disabled={isPending}\n    >\n      Delete\n    </button>\n  );\n}\n```\n\n- **mutationFn**: Specifies which function should execute when the mutation runs.\n- Here, `deleteCabin` is the function responsible for deleting a cabin.\n- It must return a Promise.\n- **mutate():** This triggers the mutation.\n- The `cabinId` is passed as an argument to `deleteCabin`.\n\n## What does useMutation() return?\n\n- Similar to `useQuery()`, `useMutation()` returns an object containing information about the mutation.\n\n**What happens after a successful mutation?**\n\n- `onSuccess` runs\n\n**invalidateQueries()**\n\n- Imagine your CabinTable fetches 10 cabins from Supabase.\n- TanStack Query stores those 10 cabins in its cache.\n- Now you delete cabin number 5:\n- Database successfully deletes cabin 5.\n\nBut there is a problem:\n\n- Database now has 9 cabins.\n- TanStack Query's cache still has the old 10 cabins.\n\nThe database is updated, but the cached data is outdated.\n\n## How do we solve this? We use -\n\n```javascript\nqueryClient.invalidateQueries({\n  queryKey: [\"cabins\"],\n});\n```\n\nThis tells TanStack Query that the cached data associated with `[\"cabins\"]` is stale(outdated). It then automatically refetches to get the latest data from the server.\n\n### Toast Notifications (React Hot Toast)\n\n- Toast notifications display temporary messages to users.\n- `toast.success()` → Displays a success message.\n- `toast.error()` → Displays an error message.\n- `<Toaster />` → Renders toast notifications in the application. Add it once, usually in `App.jsx`.\n- Commonly used with TanStack Query's mutation callbacks.\n\n**Example:**\n\n```\nonSuccess: () => toast.success(\"Cabin deleted!\"),\nonError: (error) => toast.error(error.message),\n```\n\n**Purpose:** Provide immediate feedback when an operation succeeds or fails, without reloading the page.\n\n### React Hook Form (RHF)\n\n- React Hook Form is a library for managing and validating forms in React.\n- Reduces boilerplate and unnecessary re-renders compared to manually managing every input with `useState`.\n\n**Important methods:**\n\n- `useForm()` → Initializes and manages the form.\n- `register()` → Connects input fields to React Hook Form.\n- `handleSubmit()` → Handles form submission and validation.\n- `formState.errors` → Stores validation errors.\n- `formState.isSubmitting` → Tracks form submission status.\n- `reset()` → Resets form values.\n- `setError()` → Manually sets validation errors.\n- `watch()` → Watches input values.\n- `getValues()` is used to retrieve the current values of one or more form fields\n- `setValueAs` = transform the input value before React Hook Form uses it for validation and submission.\n\n`onSuccess` with TanStack Query\n\nYou can also provide an onSuccess callback directly when calling mutate(), instead of defining it inside useMutation().\n\n```javascript\ncreateNewCabin(\n  {\n    ...data,\n    image: image1,\n  },\n  {\n    onSuccess: (data) => {\n      reset();\n      console.log(data);\n    },\n  }\n);\n```\n\n- onSuccess executes after the mutation succeeds.\n- Its data parameter contains the data returned by the server, provided your API function returns it.\n- You can use reset() inside onSuccess to clear the form after successful submission.\n\n## 1. TanStack Query v4\n\nIn v4, the `mutationFn` receives only one argument: `variables`.\n\n```\nuseMutation({\n  mutationFn: (variables) => {\n    // Perform API request\n  },\n});\n```\n\n## 2. TanStack Query v5\n\nIn v5, `mutationFn` receives two arguments:\n\n```\nuseMutation({\n  mutationFn: (variables, context) => {\n    // Perform API request\n  },\n});\n```\n\n- `variables`: The data you pass to `mutate()`.\n- `context`: Information provided by TanStack Query, including the QueryClient.\n\n`onBlur` is a React event that runs when an input loses focus.\n\nIn simple terms, when a user clicks inside an input, that input has focus. When they click somewhere else or press Tab to move away, the input loses focus and `onBlur` executes.\n\n### Example from your code\n\n```html\n<Input\n  type=\"number\"\n  id=\"min-nights\"\n  defaultValue={minBookingLength}\n  onBlur={(e) => handleUpdate(e, \"minBookingLength\")}\n/>\n```\n\nImagine the following:\n\n1. User clicks the Minimum nights input.\n2. User changes the value from `3` to `5`.\n3. User clicks somewhere else.\n4. `onBlur` executes.\n5. `handleUpdate()` runs and sends the updated value to Supabase.\n\n---------------------------------------------------------------------------------------------------------------------------------SECTION 28: Advance React Patterns-------------------------------\n\n## 5 Ways to Reuse Code in React\n\n### 1. Components + Props\n\nCreate reusable components and pass props to customize their content and behavior.\n\n### 2. Children Prop\n\nPass JSX between component opening and closing tags using `children`. Useful for reusing a component's structure with different content.\n\n### 3. Render Props\n\nPass a function as a prop. The receiving component executes that function and provides data to it. The parent decides how the data should be rendered.\n\n### 4. Compound Components\n\nCreate multiple related components that work together and share state. Useful for complex UI patterns like tabs, menus, and accordions.\n\n### 5. Custom Hooks\n\nExtract reusable stateful logic into custom hooks. Allows multiple components to share logic without duplicating code.\n\nKey distinction:\n\n- Components: Reuse UI.\n- Custom hooks: Reuse logic.\n\n**Stateful logic** = Logic involving state management and updates.\n\n## Render Props Pattern –\n\nDefinition:\n\n- Render props is a React pattern where a component receives a function through props. That function determines what UI should be rendered.\n\nWhy use it?\n\n- To separate stateful logic from UI rendering and make components reusable.\n\nHow it works:\n\n1. A component manages state and functionality.\n2. It receives a function through a prop (e.g., `render`).\n3. It passes data to that function by calling it.\n4. The function returns JSX.\n5. React renders that JSX.\n\nExample:\n\n```\nfunction List({ items, render }) {\n  const [isOpen, setIsOpen] = useState(true);\n\n  return (\n    <div>\n      {isOpen && render(items)}\n    </div>\n  );\n}\n```\n\nParent component:\n\n```\n<List\n  items={products}\n  render={(items) => <ProductList items={items} />}\n/>\n```\n\nRemember:\n\n- `render` is an ordinary function passed through props.\n- `render(items)` calls that function and passes data to it.\n- The parent decides what UI to render.\n- The child component manages the reusable logic.\n- The same component can render different types of data (products, companies, etc.).\n\n**Higher-Order Components**\n\nA Higher-Order Component (HOC) is a function that:\n\n- Takes a component as an argument.\n- Adds some additional functionality to that component.\n- Returns a new, enhanced component.\n- In simple terms:\n\n  HOC = A function that takes a component and returns an enhanced component.\n\n## Why do we use HOCs?\n\nImagine you have three components:\n\n```javascript\n<UserList />\n<ProductList />\n<OrderList />\n```\n\nYou want all three to display a welcome message and some common functionality.\n\nInstead of writing the same functionality inside all three components, you can write it once:\n\n```\nfunction withMessage(Component) {\n  return function () {\n    return (\n      <div>\n        <h2>Welcome to the application!</h2>\n        <Component />\n      </div>\n    );\n  };\n}\n```\n\nThen enhance all three:\n\n```javascript\nconst EnhancedUserList = withMessage(UserList);\n\nconst EnhancedProductList = withMessage(ProductList);\n\nconst EnhancedOrderList = withMessage(OrderList);\n```\n\nNow all three components have the additional functionality.\n\n## Compound Components Pattern –\n\nDefinition:\n\nCompound Components is a React pattern where multiple related components work together under one parent component and share common state or functionality.\n\nWhy use it?\n\n- Groups related components together.\n- Shares state between components using Context API.\n- Gives users flexibility to arrange child components.\n- Keeps components reusable and organized.\n\nExample:\n\n```javascript\n<Counter>\n  <Counter.Label>My Counter</Counter.Label>\n  <Counter.Decrease />\n  <Counter.Increase />\n  <Counter.Count />\n</Counter>\n```\n\nHow it works:\n\n1. Parent component (`Counter`) manages shared state using `useState`.\n2. Parent provides state and functions through Context API.\n3. Child components (`Label`, `Increase`, `Decrease`, `Count`) consume that context using `useContext`.\n4. Child components are attached to the parent as properties.\n\n```javascript\nCounter.Label = Label;\nCounter.Increase = Increase;\nCounter.Decrease = Decrease;\nCounter.Count = Count;\n```\n\n**What are we doing here?**\n\nWe're attaching the child components as properties of the `Counter` function.\n\nRemember, in JavaScript, functions are objects too. We can attach properties to them.\n\n## How does this help us?\n\nBecause now we can access the child components using the parent component's name:\n\n```\n<Counter.Count />\n<Counter.Label />\n<Counter.Increase />\n<Counter.Decrease />\n```\n\nHere is the complete corrected implementation.\n\n```\nimport { createContext, useContext, useState } from \"react\";\n\n// 1. Create context\nconst CounterContext = createContext(null);\n\n// 2. Parent component\nfunction Counter({ children }) {\n  const [count, setCount] = useState(0);\n\n  // Functions to update the count\n  const increase = () => setCount((prev) => prev + 1);\n  const decrease = () => setCount((prev) => prev - 1);\n\n  return (\n    <CounterContext.Provider value={{ count, increase, decrease }}>\n      {children}\n    </CounterContext.Provider>\n  );\n}\n\n// Optional custom hook to access CounterContext\nfunction useCounterContext() {\n  const context = useContext(CounterContext);\n\n  if (context === null) {\n    throw new Error(\"Counter components must be used inside Counter.\");\n  }\n\n  return context;\n}\n\n// 3. Child components\n\nfunction Count() {\n  const { count } = useCounterContext();\n\n  return <span>{count}</span>;\n}\n\nfunction Increase({ icon = \"+\" }) {\n  const { increase } = useCounterContext();\n\n  return (\n    <button type=\"button\" onClick={increase} aria-label=\"Increase count\">\n      {icon}\n    </button>\n  );\n}\n\nfunction Decrease({ icon = \"-\" }) {\n  const { decrease } = useCounterContext();\n\n  return (\n    <button type=\"button\" onClick={decrease} aria-label=\"Decrease count\">\n      {icon}\n    </button>\n  );\n}\n\nfunction Label({ children }) {\n  return <span>{children}</span>;\n}\n\n// 4. Attach child components to parent component\nCounter.Count = Count;\nCounter.Label = Label;\nCounter.Increase = Increase;\nCounter.Decrease = Decrease;\n\nexport default Counter;\n```\n\n## App.jsx\n\n```\nimport Counter from \"./Counter\";\nimport \"./styles.css\";\n\nexport default function App() {\n  return (\n    <div>\n      <h1>Compound Component Pattern</h1>\n\n      <Counter>\n        <Counter.Label>Counter App</Counter.Label>\n        <Counter.Count />\n        <Counter.Increase icon=\"+\" />\n        <Counter.Decrease icon=\"-\" />\n      </Counter>\n    </div>\n  );\n}\n```\n\n**React Portal**\n\n- React Portal lets you render a React component in a different location in the HTML DOM without changing its position in the React component tree.\n\nLet's understand why this is useful, especially for your `Modal` component.\n\n## 1. The problem\n\nImagine your HTML looks like this:\n\n```\n<body>\n  <div id=\"root\"></div>\n  <div id=\"modal-root\"></div>\n</body>\n```\n\nNormally, React renders your entire application inside `#root`.\n\nBut suppose you have a modal. You might want it to appear directly under `<body>`, rather than being nested inside your application root.\n\nWhy? Sometimes elements inside a parent are affected by CSS properties such as `overflow: hidden`, stacking contexts, and positioning.\n\n## 2. How does a Portal solve this?\n\nReact provides `createPortal()`.\n\n```\nimport { createPortal } from \"react-dom\";\n\nfunction Modal({ children }) {\n  return createPortal(\n    <div className=\"modal\">\n      {children}\n    </div>,\n    document.getElementById(\"modal-root\")\n  );\n}\n\nexport default Modal;\n```\n\nLook at this part:\n\n```\ncreatePortal(\n  <div className=\"modal\">\n    {children}\n  </div>,\n  document.getElementById(\"modal-root\")\n);\n```\n\nIt has two arguments:\n\n1. First argument: What you want to render.\n2. Second argument: Where you want to render it in the DOM.\n\nSo, React renders the modal inside `#modal-root`, instead of inside `#root`.\n\n### `cloneElement()` in React\n\n`cloneElement()` is a React function that creates a new React element by cloning an existing element and adding or overriding its props. Original element unchanged.\n\n```javascript\ncloneElement(element, props, ...children);\n```\n\n- `element`: Existing React element to clone.\n- `props`: New props to add or existing props to override.\n- `children`: Optional new children to replace the existing children.\n\n```\nfunction Open({ children, opens }) {\n  const { open } = useContext(ModalContext);\n\n  return cloneElement(children, {\n    onClick: () => open(opens),\n  });\n}\n```\n\nThen attach it to the parent:\n\n```javascript\nModal.Open = Open;\n```\n\nNow we can use:\n\n```\n<Modal.Open opens=\"cabin-form\">\n  <Button>Add Cabin</Button>\n</Modal.Open>\n```\n\n--------------------------------------------------------------------------------------------------------------------------**SECTION 29: More Features**--------------------------------",
+    "source": "Jonas Udemy React Notes",
+    "isImported": true,
+    "toc": [
+      {
+        "level": 3,
+        "title": "QueryClient Setup & staleTime"
+      },
+      {
+        "level": 2,
+        "title": "2. Import and add DevTools"
+      },
+      {
+        "level": 3,
+        "title": "useQuery()"
+      },
+      {
+        "level": 2,
+        "title": "useQuery() vs useMutation()"
+      },
+      {
+        "level": 2,
+        "title": "What does useMutation() return?"
+      },
+      {
+        "level": 2,
+        "title": "How do we solve this? We use -"
+      },
+      {
+        "level": 3,
+        "title": "Toast Notifications (React Hot Toast)"
+      },
+      {
+        "level": 3,
+        "title": "React Hook Form (RHF)"
+      },
+      {
+        "level": 2,
+        "title": "1. TanStack Query v4"
+      },
+      {
+        "level": 2,
+        "title": "2. TanStack Query v5"
+      },
+      {
+        "level": 3,
+        "title": "Example from your code"
+      },
+      {
+        "level": 2,
+        "title": "5 Ways to Reuse Code in React"
+      },
+      {
+        "level": 3,
+        "title": "1. Components + Props"
+      },
+      {
+        "level": 3,
+        "title": "2. Children Prop"
+      },
+      {
+        "level": 3,
+        "title": "3. Render Props"
+      },
+      {
+        "level": 3,
+        "title": "4. Compound Components"
+      },
+      {
+        "level": 3,
+        "title": "5. Custom Hooks"
+      },
+      {
+        "level": 2,
+        "title": "Render Props Pattern –"
+      },
+      {
+        "level": 2,
+        "title": "Why do we use HOCs?"
+      },
+      {
+        "level": 2,
+        "title": "Compound Components Pattern –"
+      },
+      {
+        "level": 2,
+        "title": "How does this help us?"
+      },
+      {
+        "level": 2,
+        "title": "App.jsx"
+      },
+      {
+        "level": 2,
+        "title": "1. The problem"
+      },
+      {
+        "level": 2,
+        "title": "2. How does a Portal solve this?"
+      },
+      {
+        "level": 3,
+        "title": "`cloneElement()` in React"
+      }
+    ],
+    "excerpt": "React Query is a library that helps you fetch, cache, synchronize, and update data coming from a server in a React application. React Query is primarily for server state, not ordinary UI state. Attached note diagram /ass"
+  },
+  {
+    "id": "imported-013",
+    "title": "JavaScript Sorting",
+    "category": "JavaScript",
+    "content": "### 1. `sort()`\n\n- Sorts array elements based on a comparison function.\n- Compares two elements at a time: `a` and `b`.\n- Returns:\n\n- Negative → `a` comes first.\n- Positive → `b` comes first.\n- Zero → Keep their relative order.\n\n### 2. Ascending vs. Descending\n\n| Direction | Meaning | Example |\n| --- | --- | --- |\n| ASC | Lowest to highest | 100, 200, 300 |\n| DESC | Highest to lowest | 300, 200, 100 |\n\n### 3. Modifier (Mental Model)\n\n```javascript\nconst modifier = direction === \"asc\" ? 1 : -1;\n```\n\nThink of the modifier as a **direction switch**.\n\n- `1` → Keep the comparison result (ascending).\n- `-1` → Reverse the comparison result (descending).\n\n### 4. Complete Sorting Logic\n\n```\nconst modifier = direction === \"asc\" ? 1 : -1;\n\nconst sortedCabins = [...filteredCabins].sort(\n  (a, b) => (a[field] - b[field]) * modifier\n);\n```\n\n**How it works:**\n\n1. `[...filteredCabins]` creates a copy so we don't mutate the original array.\n2. `sort()` compares two cabin objects.\n3. `a[field] - b[field]` compares their selected numeric property.\n4. `* modifier` controls ascending or descending order.\n\n### 5. Example\n\n```javascript\nfield = \"regularPrice\";\ndirection = \"asc\";\nmodifier = 1;\n```\n\nComparing Cabin A ($300) and Cabin B ($100):\n\n```javascript\n(300 - 100) * 1 = 200;\n```\n\nPositive result → Cabin B comes first.\n\nFor descending:\n\n```javascript\n(300 - 100) * -1 = -200;\n```\n\nNegative result → Cabin A comes first.\n\n### Mental Model to Remember\n\n**Field = What to sort by.**\n\n**Direction = Which order to sort in.**\n\n**Modifier = Controls the direction by reversing the comparison result.**\n\n**Spread = Protects the original array from mutation.**\n\n### Filter → Sort → Display **General data flow**\n\n![Attached note diagram](/assets/dfeb72907f5fd099cab90e1ac188b951.png)\n\n## Client-side vs. Server-side Filtering\n\n- **Client-side:** Fetch all data first→ Filter data in the browser using JavaScript (`.filter()`). Suitable for small datasets.\n- **Server-side:** Request filtered data → Database filters → Receive results. Better for large datasets.\n\nThe **second item in** `queryKey` **represents the specific conditions or parameters that determine which data you want.**\n\nFor example:\n\n```javascript\nqueryKey: [\"bookings\", filter]\n```\n\n- `\"bookings\"` identifies the type of data.\n- `filter` identifies **which version of the bookings data** you want.\n\nWhen you write:\n\n```javascript\nqueryKey: [\"bookings\"]\n```\n\nReact Query identifies **every bookings request as the same query**, regardless of the selected filter.\n\nFor example:\n\n1. User selects **All** → fetches all bookings → caches under `[\"bookings\"]`.\n2. User selects **Checked-in** → the query key is still `[\"bookings\"]`.\n3. React Query doesn't recognize this as a different query just because the `filter` variable changed.\n\nIt may reuse the existing cached data instead of fetching the filtered bookings.\n\n### **What happens when you include** `filter`**?**\n\n```javascript\nqueryKey: [\"bookings\", filter]\n```\n\nNow React Query identifies each request separately:\n\n| Filter | Query key |\n| --- | --- |\n| All | `[\"bookings\", null]` |\n| Checked-in | `[\"bookings\", { field: \"status\", value: \"checked-in\" }]` |\n| Unconfirmed | `[\"bookings\", { field: \"status\", value: \"unconfirmed\" }]` |\n\nEach query has its own cache entry.\n\n### **Mental model**\n\n**The query key must describe the data being requested, not just the table you're fetching from.**\n\n`URLSearchParams(searchParams)`\n\n- `new URLSearchParams()` creates a copy of the URL parameters..\n- `(searchParams)` passes your existing URL parameters into the constructor.\n- It creates a separate copy containing the same parameters.",
+    "source": "Jonas Udemy React Notes",
+    "isImported": true,
+    "toc": [
+      {
+        "level": 3,
+        "title": "1. `sort()`"
+      },
+      {
+        "level": 3,
+        "title": "2. Ascending vs. Descending"
+      },
+      {
+        "level": 3,
+        "title": "3. Modifier (Mental Model)"
+      },
+      {
+        "level": 3,
+        "title": "4. Complete Sorting Logic"
+      },
+      {
+        "level": 3,
+        "title": "5. Example"
+      },
+      {
+        "level": 3,
+        "title": "Mental Model to Remember"
+      },
+      {
+        "level": 3,
+        "title": "Filter → Sort → Display **General data flow**"
+      },
+      {
+        "level": 2,
+        "title": "Client-side vs. Server-side Filtering"
+      },
+      {
+        "level": 3,
+        "title": "**What happens when you include** `filter`**?**"
+      },
+      {
+        "level": 3,
+        "title": "**Mental model**"
+      }
+    ],
+    "excerpt": "1. sort Sorts array elements based on a comparison function. Compares two elements at a time: a and b . Returns: Negative → a comes first. Positive → b comes first. Zero → Keep their relative order. 2. Ascending vs. Desc"
+  },
+  {
+    "id": "imported-014",
+    "title": "Pagination",
+    "category": "Data display",
+    "content": "## **1.** `currentPage` **= Where am I?**\n\nThink of a book.\n\nIf you're reading page 3, your `currentPage` is 3.\n\n```\nconst currentPage = Number(searchParams.get(\"page\") || 1);\n```\n\nExample:\n\n- `/bookings` → page 1 (default)\n- `/bookings?page=2` → page 2\n\n**Remember:** The URL tells us which page we're viewing.\n\n## **2.** `PAGE_SIZE` **= How many records fit on one page?**\n\nImagine putting 10 bookings on each page.\n\n```\nconst PAGE_SIZE = 10;\n```\n\n- Page 1 → bookings 1–10\n- Page 2 → bookings 11–20\n- Page 3 → bookings 21–30 (if they exist)\n\n**Remember:** PAGE\\_SIZE is the capacity of each page.\n\n## **3.** `pageCount` **= How many pages do I need?**\n\nImagine you have 23 bookings and can fit 10 on each page.\n\n```\nconst pageCount = Math.ceil(count / PAGE_SIZE);\n```\n\n23 bookings need 3 pages.\n\n**Remember:** `pageCount` is the total number of pages, not the current page.\n\n## **4.** `offset` **= How many records should I skip?**\n\nImagine you want to reach page 3.\n\n- Page 1 contains 10 records.\n- Page 2 contains 10 records.\n- You must skip 20 records to reach page 3.\n\n```\nconst offset = (currentPage - 1) * PAGE_SIZE;\n```\n\n| Page | Records to skip |\n| --- | --- |\n| 1 | 0 |\n| 2 | 10 |\n| 3 | 20 |\n\n**Remember:** Offset tells us how many records come before the current page.\n\n## **5. Start and end = Which records am I showing?**\n\nSuppose:\n\n- Total bookings = 23\n- PAGE\\_SIZE = 10\n\n```\nconst start = offset + 1;\nconst end = Math.min(currentPage * PAGE_SIZE, count);\n```\n\n| Page | Start | End |\n| --- | --- | --- |\n| 1 | 1 | 10 |\n| 2 | 11 | 20 |\n| 3 | 21 | 23 |\n\n`Math.min()` makes sure we never display an ending number greater than the total number of bookings.",
+    "source": "Jonas Udemy React Notes",
+    "isImported": true,
+    "toc": [
+      {
+        "level": 2,
+        "title": "**1.** `currentPage` **= Where am I?**"
+      },
+      {
+        "level": 2,
+        "title": "**2.** `PAGE_SIZE` **= How many records fit on one page?**"
+      },
+      {
+        "level": 2,
+        "title": "**3.** `pageCount` **= How many pages do I need?**"
+      },
+      {
+        "level": 2,
+        "title": "**4.** `offset` **= How many records should I skip?**"
+      },
+      {
+        "level": 2,
+        "title": "**5. Start and end = Which records am I showing?**"
+      }
+    ],
+    "excerpt": "1. currentPage = Where am I? Think of a book. If you're reading page 3, your currentPage is 3. const currentPage = Number searchParams.get \"page\" 1 ; Example: /bookings → page 1 default /bookings?page=2 → page 2 Remember"
+  }
+]
