@@ -64,6 +64,15 @@ function sortNotes(notes) {
   });
 }
 
+// Email recovery links may arrive with a Supabase recovery type in the URL hash.
+// Initialise this flag from the URL so the reset form is ready even if the
+// PASSWORD_RECOVERY event is delivered before or around the first render.
+function hasPasswordRecoveryToken() {
+  const hash = new URLSearchParams(window.location.hash.slice(1));
+  const search = new URLSearchParams(window.location.search);
+  return hash.get('type') === 'recovery' || search.get('type') === 'recovery';
+}
+
 function LoadingScreen() {
   return (
     <main className="loading-screen">
@@ -113,7 +122,7 @@ function EmptyReader({ onCreate }) {
 export default function App() {
   const [session, setSession] = useState(null);
   const [authReady, setAuthReady] = useState(!isCloudConfigured);
-  const [passwordRecovery, setPasswordRecovery] = useState(false);
+  const [passwordRecovery, setPasswordRecovery] = useState(hasPasswordRecoveryToken);
   const [dataReady, setDataReady] = useState(!isCloudConfigured);
   const [notes, setNotes] = useState(() => isCloudConfigured ? [] : readLocalNotes());
   const [authMessage, setAuthMessage] = useState('');
