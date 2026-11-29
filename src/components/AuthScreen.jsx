@@ -107,7 +107,7 @@ export default function AuthScreen({
             </>
           )}
 
-          {(view === 'forgot' || recoveryMode) && (
+          {recoveryMode && (
             <>
               <label className="field-label" htmlFor="new-password">New password</label>
               <input
