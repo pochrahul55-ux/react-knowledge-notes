@@ -70,7 +70,11 @@ function sortNotes(notes) {
 function hasPasswordRecoveryToken() {
   const hash = new URLSearchParams(window.location.hash.slice(1));
   const search = new URLSearchParams(window.location.search);
-  return hash.get('type') === 'recovery' || search.get('type') === 'recovery';
+  // PKCE reset links use a one-time "code" query parameter. This app only
+  // issues email reset links, so that callback should open the new-password form.
+  return hash.get('type') === 'recovery'
+    || search.get('type') === 'recovery'
+    || search.has('code');
 }
 
 function LoadingScreen() {
