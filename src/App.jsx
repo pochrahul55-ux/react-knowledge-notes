@@ -318,7 +318,9 @@ export default function App() {
   const handlePasswordResetRequest = useCallback(async (email) => {
     if (!supabase) throw new Error('Supabase is not configured.');
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: window.location.origin,
+      // Always send production reset emails back to the live app, even if the
+      // request was started from a local development tab.
+      redirectTo: 'https://react-knowledge-notes.vercel.app',
     });
     if (error) throw error;
     return { message: 'If an account exists for that email, a password reset link has been sent.' };
