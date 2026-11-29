@@ -113,6 +113,7 @@ function EmptyReader({ onCreate }) {
 export default function App() {
   const [session, setSession] = useState(null);
   const [authReady, setAuthReady] = useState(!isCloudConfigured);
+  const [passwordRecovery, setPasswordRecovery] = useState(false);
   const [dataReady, setDataReady] = useState(!isCloudConfigured);
   const [notes, setNotes] = useState(() => isCloudConfigured ? [] : readLocalNotes());
   const [authMessage, setAuthMessage] = useState('');
@@ -144,7 +145,8 @@ export default function App() {
       }
     });
 
-    const { data: authListener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
       setSession(nextSession);
       setAuthMessage('');
       setSyncError('');
@@ -298,6 +300,24 @@ export default function App() {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
     return { message: 'Signed in. Loading your notes…' };
+  }, []);
+
+  const handlePasswordResetRequest = useCallback(async (email) => {
+    if (!supabase) throw new Error('Supabase is not configured.');
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin,
+    });
+    if (error) throw error;
+    return { message: 'If an account exists for that email, a password reset link has been sent.' };
+  }, []);
+
+  const handlePasswordUpdate = useCallback(async (password) => {
+    if (!supabase) throw new Error('Supabase is not configured.');
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw error;
+    setPasswordRecovery(false);
+    setAuthMessage('Password updated successfully.');
+    return { message: 'Password updated successfully.' };
   }, []);
 
   const persistLocal = useCallback((nextNotes) => {
@@ -457,8 +477,16 @@ export default function App() {
   }
 
   if (isCloudConfigured && !authReady) return <LoadingScreen />;
+  if (isCloudConfigured && passwordRecovery) {
+    return <AuthScreen recoveryMode onUpdatePassword={handlePasswordUpdate} />;
+  }
   if (isCloudConfigured && !session) {
-    return <AuthScreen onAuthenticate={handleAuthenticate} />;
+    return (
+      <AuthScreen
+        onAuthenticate={handleAuthenticate}
+        onRequestPasswordReset={handlePasswordResetRequest}
+      />
+    );
   }
   if (isCloudConfigured && !dataReady) return <LoadingScreen />;
 

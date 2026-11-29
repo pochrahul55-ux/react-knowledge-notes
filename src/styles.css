@@ -333,6 +333,25 @@ select.text-field { padding-right: 32px; }
 .auth-tabs button { padding: 8px 17px; font-size: 10px; }
 .auth-form .field-label { margin-top: 14px; }
 .auth-form .text-field { min-height: 44px; }
+
+.auth-text-button {
+  align-self: flex-start;
+  margin-top: 10px;
+  padding: 4px 0;
+  color: #386b4a;
+  background: transparent;
+  border: 0;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.auth-text-button:hover { color: #203c2d; }
+.auth-text-button:focus-visible { outline: 2px solid #386b4a; outline-offset: 3px; border-radius: 3px; }
+.auth-back-button { margin-top: 12px; }
+
 .auth-submit { width: 100%; margin-top: 19px; min-height: 43px; }
 .auth-footnote { margin-top: 23px; color: #a0a99f; font-size: 9px; line-height: 1.65; }
 .auth-art { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #1a4135; }
